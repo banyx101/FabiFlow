@@ -1,0 +1,776 @@
+<!-- test --><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow60 daily practice</title>
+<meta name="claude:search" content="A full-screen guided workout player for the Flow60 daily practice: tap massage, face and pressure points, standing massage, strength intervals and stretching, shown one animated card at a time. Choose 20, 30 or 60 minutes, reorder moves and set work and rest times, then finish with a 10, 20 or 30 minute meditation timer with breathing guide and calming tones. Works on a laptop or a TV, like an interval timer or follow-along workout app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0C3A3F;--bg2:#104750;--deep:#082A2E;--ink:#F5F1E8;--mute:#B7CDC9;--acc:#F59A3C;--teal:#35B8A8;--line:rgba(255,255,255,.14);--card:rgba(255,255,255,.06)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 20px;background:var(--card);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.primary{background:var(--acc);color:#2A1606;border-color:transparent;font-weight:700}
+.screen[hidden],[hidden]{display:none!important}
+svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.homeL{padding:clamp(24px,5vw,72px);display:flex;flex-direction:column;gap:22px;justify-content:center}
+.homeL h1{font-size:clamp(36px,4.6vw,64px);color:var(--ink)}
+.lede{margin:0;color:var(--mute);font-size:clamp(16px,1.3vw,20px);max-width:34em}
+.durs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dur{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 18px;min-height:110px;text-align:left;border-radius:18px}
+.dur b{font:700 clamp(34px,3.6vw,52px)/1 'Space Grotesk',sans-serif}
+.dur span{color:var(--mute);font-size:14px}
+.dur[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+.dur[aria-pressed=true] span{color:#3B5A57}
+#breakdown{display:grid;gap:7px}
+.bk{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4.5em;align-items:center;gap:12px;font-size:14px}
+.bk i{display:block;height:10px;border-radius:6px;background:var(--teal)}
+.bk:nth-child(4) i{background:var(--acc)}
+.bk em{font-style:normal;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.bk.tot{border-top:1px solid var(--line);padding-top:8px;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.actions .primary{font-size:19px;padding:0 34px;min-height:60px}
+.fine{margin:0;font-size:13px;color:var(--mute)}
+.homeR{position:sticky;top:0;height:100dvh;background:radial-gradient(120% 90% at 50% 30%,#18606A 0%,var(--deep) 70%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#hero{width:100%;height:100%;max-height:100dvh}
+.heroTag{position:absolute;left:24px;bottom:22px;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:999px;font-size:14px;color:var(--ink)}
+@media (max-width:860px){#home{grid-template-columns:1fr}.homeR{position:relative;height:46vh;order:-1}}
+</style>
+<section id="home" class="screen">
+<div class="homeL">
+<h1>Flow60 daily practice</h1>
+<p class="lede">Tap massage, strength and stretching, one card at a time. Pick a length, press start, and the cards move on by themselves. Meditation follows at the end.</p>
+<div class="durs" role="group" aria-label="Workout length">
+<button class="dur" data-min="20" aria-pressed="false"><b>20</b><span>min · quick</span></button>
+<button class="dur" data-min="30" aria-pressed="false"><b>30</b><span>min · standard</span></button>
+<button class="dur" data-min="60" aria-pressed="true"><b>60</b><span>min · full</span></button>
+</div>
+<div id="breakdown" aria-live="polite"></div>
+<div class="actions">
+<button id="startBtn" class="primary">Start practice</button>
+<button id="custBtn">Customize order and timing</button>
+<button id="medOnly">Meditate only</button>
+</div>
+<p class="fine" id="custNote"></p>
+</div>
+<div class="homeR"><svg id="hero" viewBox="5 12 190 186" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated figure demonstrating moves"></svg><span class="heroTag" id="heroTag"></span></div>
+</section>
+
+<style>
+#player{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--deep)}
+.ptop{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px clamp(16px,3vw,40px)}
+.pill{background:var(--teal);color:#052523;font-weight:700;padding:6px 16px;border-radius:999px;font-size:clamp(14px,1.2vw,20px)}
+#pCount{color:var(--mute);font-size:clamp(14px,1.2vw,20px)}
+.sp{flex:1}
+#pTotal{font-variant-numeric:tabular-nums;color:var(--mute);font-size:clamp(14px,1.2vw,20px)}
+.pmain{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(12px,2vw,32px);padding:0 clamp(16px,3vw,40px);min-height:0}
+.pfig{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(110% 90% at 50% 25%,#1B6670 0%,#0B3439 75%);min-height:0}
+#stage{position:absolute;inset:0;width:100%;height:100%}
+.pfig.rest{filter:saturate(.6) brightness(.8)}
+#upTag{position:absolute;left:20px;top:18px;background:var(--acc);color:#2A1606;font-weight:700;padding:6px 14px;border-radius:999px;font-size:clamp(13px,1.1vw,18px)}
+#upTag[hidden]{display:none}
+.pinfo{display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.6vh,20px);min-height:0}
+.phase{margin:0;font-weight:600;color:var(--acc);font-size:clamp(15px,1.4vw,24px)}
+#pName{font-size:clamp(30px,4.4vw,80px);text-wrap:balance}
+#pCue{margin:0;color:var(--mute);font-size:clamp(16px,1.6vw,28px);max-width:26em}
+.ring{position:relative;width:clamp(130px,16vw,260px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .track{stroke:rgba(255,255,255,.12)}
+#ringArc{stroke:var(--teal);stroke-linecap:round;transition:stroke .3s}
+.ring.rest #ringArc{stroke:var(--acc)}
+.ringNum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringNum b{font:700 clamp(40px,5vw,92px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.ringNum span{color:var(--mute);font-size:clamp(12px,1vw,16px)}
+.next{margin:0;font-size:clamp(15px,1.3vw,22px);color:var(--ink)}
+.next b{color:var(--acc)}
+#prog{display:flex;gap:4px;padding:16px clamp(16px,3vw,40px) 6px}
+#prog div{height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+#prog i{display:block;height:100%;background:var(--teal)}
+.ctrls{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:10px 16px 18px}
+.ctrls button{min-width:64px;min-height:60px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:18px}
+#playBtn{min-width:96px;background:var(--ink);color:var(--deep)}
+#playBtn svg{fill:currentColor}
+#exitDlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:5}
+#exitDlg[hidden]{display:none}
+.dlg{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:28px;max-width:420px;display:grid;gap:16px}
+.dlg div{display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:860px),(max-aspect-ratio:1/1){.pmain{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.pinfo{flex-direction:row;flex-wrap:wrap;align-items:center}.pinfo>*{flex:1 1 100%}.ring{flex:0 0 auto;width:120px}.next{flex:1 1 0}}
+</style>
+<section id="player" class="screen" hidden>
+<header class="ptop"><span class="pill" id="pStage">Tap massage</span><span id="pCount"></span><span class="sp"></span><span id="pTotal"></span></header>
+<div class="pmain">
+<div class="pfig" id="pfig"><svg id="stage" viewBox="5 12 190 186" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated demonstration"></svg><span id="upTag" hidden>Up next</span></div>
+<div class="pinfo">
+<p class="phase" id="pPhase">Get ready</p>
+<h2 id="pName" aria-live="polite">Hops</h2>
+<p id="pCue"></p>
+<div class="ring" id="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"></circle><circle id="ringArc" cx="60" cy="60" r="52"></circle></svg><div class="ringNum"><b id="pSec">5</b><span>seconds</span></div></div>
+<p class="next" id="pNext"></p>
+</div>
+</div>
+<div id="prog" aria-hidden="true"></div>
+<nav class="ctrls" aria-label="Player controls">
+<button id="prevBtn" aria-label="Previous move"><svg class="ic" viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+<button id="playBtn" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" id="playIc"><path d="M8 5h3v14H8zM14 5h3v14h-3z"/></svg></button>
+<button id="nextBtn" aria-label="Next move"><svg class="ic" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+<button id="soundBtn" aria-label="Countdown beeps on" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+<button id="fsBtn" aria-label="Full screen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<button id="exitBtn" aria-label="End practice"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</nav>
+<div id="exitDlg" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="exT"><h3 id="exT">End this practice?</h3><p style="margin:0;color:var(--mute)">You can resume where you paused, or go straight to meditation.</p><div><button id="resumeBtn" class="primary">Resume</button><button id="toMedBtn">Go to meditation</button><button id="endBtn">End and go home</button></div></div></div>
+</section>
+
+<style>
+#medpick,#med{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px 20px;text-align:center;background:radial-gradient(90% 80% at 50% 20%,#17555C,var(--deep))}
+#medpick h2{font-size:clamp(34px,4.4vw,64px)}
+#medpick>p{margin:0;color:var(--mute);max-width:36em;font-size:clamp(16px,1.3vw,20px)}
+.mdurs{display:grid;grid-template-columns:repeat(3,minmax(0,160px));gap:12px}
+.mdur{min-height:110px;flex-direction:column;display:flex;align-items:center;justify-content:center;border-radius:18px}
+.mdur b{font:700 44px/1 'Space Grotesk',sans-serif}
+.mdur[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.music{width:min(640px,100%);display:grid;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.music h3{font-size:20px}
+.mrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.mrow label{display:flex;gap:10px;align-items:center;min-height:44px}
+.mrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.mrow input[type=range]{flex:1;accent-color:var(--acc)}
+.mrow input[type=url]{flex:1 1 16em;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 12px;font-size:16px}
+.sp-a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:14px;background:#1ED760;color:#04210E;font-weight:700;text-decoration:none}
+.music .fine{font-size:13px}
+.mact{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.mact .primary{min-height:60px;font-size:19px;padding:0 34px}
+#breath{position:relative;width:min(62vh,82vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+#bCircle{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(53,184,168,.35),rgba(53,184,168,.08) 65%,transparent 70%);border:2px solid rgba(53,184,168,.5)}
+#medFig{position:relative;width:72%;height:72%}
+#bText{font:600 clamp(24px,3vw,44px)/1.1 'Space Grotesk',sans-serif;margin:0}
+#spDock{position:fixed;right:16px;bottom:16px;width:min(400px,calc(100vw - 32px));z-index:6;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#121212}
+#mLeft{font:700 clamp(36px,4.6vw,72px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;margin:0}
+</style>
+<section id="medpick" class="screen" hidden>
+<h2 id="mpTitle">Practice complete</h2>
+<p>Close with meditation. Choose how long to sit; this time is separate from the workout.</p>
+<div class="mdurs" role="group" aria-label="Meditation length">
+<button class="mdur" data-med="10" aria-pressed="true"><b>10</b><span>minutes</span></button>
+<button class="mdur" data-med="20" aria-pressed="false"><b>20</b><span>minutes</span></button>
+<button class="mdur" data-med="30" aria-pressed="false"><b>30</b><span>minutes</span></button>
+</div>
+<div class="music">
+<h3>Relaxing sound</h3>
+<div class="mrow"><label><input type="checkbox" id="tones" checked> Gentle tones in this page</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.5" aria-label="Tone volume"></div>
+<div class="mrow"><a id="spLink" class="sp-a" href="https://open.spotify.com/search/meditation%20music" target="_blank" rel="noopener">Open Spotify</a><input type="url" id="spUrl" placeholder="Paste your Spotify playlist link" aria-label="Spotify playlist link"></div>
+<p class="fine" id="spNote">Spotify can’t play inside this page, so the button opens it in the Spotify app or a new tab. Start your playlist there, then come back here and begin. Turn the gentle tones off if you use Spotify.</p>
+</div>
+<div class="mact"><button id="medGo" class="primary">Begin meditation</button><button id="medSkip">Skip and go home</button></div>
+</section>
+
+<section id="med" class="screen" hidden>
+<p id="bText">Breathe in</p>
+<div id="breath"><div id="bCircle"></div><svg id="medFig" viewBox="20 70 160 128" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Seated meditation figure"></svg></div>
+<p id="mLeft">10:00</p>
+<div class="mact"><button id="mPause">Pause</button><button id="mEnd">End meditation</button></div>
+</section>
+
+<style>
+#done{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:24px;background:var(--deep)}
+#done h2{font-size:clamp(36px,5vw,72px)}
+#done p{margin:0;color:var(--mute);font-size:18px}
+</style>
+<section id="done" class="screen" hidden>
+<h2>Well done</h2>
+<p id="doneMsg">Your practice is complete.</p>
+<button id="homeBtn" class="primary" style="min-height:60px;padding:0 34px">Back to start</button>
+</section>
+
+<style>
+#cust{min-height:100dvh;background:var(--bg)}
+.chead{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:16px clamp(16px,3vw,40px);background:var(--deep);border-bottom:1px solid var(--line)}
+.chead h2{font-size:clamp(24px,2.4vw,34px)}
+#cTotal{color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
+.cbody{max-width:1100px;margin:0 auto;padding:20px clamp(16px,3vw,40px) 60px;display:grid;gap:22px}
+.cg{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.cg label,.srow label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.cg select,.cg input[type=number],.srow input,.cl input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 10px;font-size:16px;color:var(--ink)}
+.cg input[type=number]{width:7em}
+.cg .chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink)}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.cs{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cs header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 18px;background:rgba(0,0,0,.18)}
+.cs h3{font-size:22px}
+.auto{color:var(--mute);font-size:14px;flex:1}
+.mv{display:flex;gap:8px}
+.mv button,.cl button{min-height:44px;min-width:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.mv svg,.cl button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.srow{display:flex;flex-wrap:wrap;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.srow input{width:8em}
+.cl{list-style:none;margin:0;padding:6px 10px 10px}
+.cl li{display:grid;grid-template-columns:44px 2.4em minmax(0,1fr) 5.2em 5.2em 44px 44px;gap:8px;align-items:center;padding:6px 8px;border-radius:12px}
+.cl li:nth-child(odd){background:rgba(255,255,255,.03)}
+.cl li.off .nm,.cl li.off .num{opacity:.4;text-decoration:line-through}
+.cl input[type=checkbox]{width:22px;height:22px;justify-self:center;accent-color:var(--acc)}
+.cl .num{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.cl input[type=number]{width:100%}
+.colh{display:grid;grid-template-columns:44px 2.4em minmax(0,1fr) 5.2em 5.2em 44px 44px;gap:8px;padding:8px 18px 0;font-size:12px;color:var(--mute)}
+.colh span:nth-child(4),.colh span:nth-child(5){text-align:center}
+@media (max-width:640px){.cl li,.colh{grid-template-columns:36px minmax(0,1fr) 4.4em 4.4em 40px 40px}.cl .num,.colh span:nth-child(2){display:none}}
+</style>
+<section id="cust" class="screen" hidden>
+<div class="chead"><h2>Customize</h2><span>Workout total <span id="cTotal">60:00</span></span><span class="sp"></span><button id="cDone" class="primary">Done</button></div>
+<div class="cbody">
+<div class="cg">
+<label>Workout length<select id="cDur"><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option><option value="custom">Custom</option></select></label>
+<label id="cMinL">Custom minutes<input type="number" id="cMin" min="5" max="180" step="1" value="45"></label>
+<label>Default rest between moves (s)<input type="number" id="cTrans" min="0" max="60" step="1" value="3"></label>
+<label class="chk"><input type="checkbox" id="cSound" checked> Countdown beeps</label>
+<button id="cReset">Reset all to defaults</button>
+</div>
+<p class="fine">Leave a time box empty to use the automatic value shown in grey, which comes from the workout length. Untick a move to skip it. Use the arrows to change the order of moves and stages.</p>
+<div id="cList"></div>
+</div>
+</section>
+
+<div id="spDock" hidden></div>
+<script>
+{
+const D = Math.PI / 180;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
+const len = a => Math.hypot(a[0], a[1]), lerp = (a, b, s) => a + (b - a) * s, lp = (a, b, s) => [lerp(a[0], b[0], s), lerp(a[1], b[1], s)];
+const ease = s => s < .5 ? 2 * s * s : 1 - ((-2 * s + 2) ** 2) / 2;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, at, par) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; };
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- views ---------- */
+const VS = '5 12 190 186', VF = '64 10 72 72', VL = '-5 66 210 134', VSEAT = '5 60 190 140', VTOP = '0 40 200 170';
+
+/* ---------- exercise data ---------- */
+const SWAY = [{ x: 92, t: 4, fl: [90, 190], fr: [110, 190], hl: [80, 106], hr: [104, 106] }, { x: 108, t: -4, fl: [90, 190], fr: [110, 190], hl: [96, 106], hr: [120, 106] }];
+const HIPC = [[92, 110, 4], [100, 113, 0], [108, 110, -4], [100, 107, 0]].map(([x, y, t]) => ({ x, y, t, fl: [90, 190], fr: [110, 190], hl: [x - 14, 104], hr: [x + 14, 104] }));
+const sd = o => Object.assign({ v: 'side', f: 1 }, o);
+const G = sd({ fl: [86, 190], fr: [112, 190], hl: [114, 58], hr: [110, 62] });
+const XL = { fl: [93, 187], fr: [107, 187] };
+const EX = [];
+const E = (st, n, name, cue, p, k, o) => EX.push(Object.assign({ id: st + '-' + n, st, n, name, cue, p, k, view: VS, taps: [] }, o || {}));
+
+E('tap', 1, 'Hops', 'Bounce lightly, raising and lowering the shoulders', .55, [{ y: 114, fl: [90, 190], fr: [110, 190], hl: [82, 118], hr: [118, 118] }, { y: 103, fl: [90, 190], fr: [110, 190], hl: [83, 111], hr: [117, 111] }]);
+E('tap', 2, 'Drop-down arms', 'Fling the arms downward', 1.1, [{ hl: [78, 18], hr: [122, 18] }, { y: 113, fl: [90, 190], fr: [110, 190], hl: [76, 122], hr: [124, 122] }]);
+E('tap', 3, 'Heart openers', 'Loose arms tap the chest and upper back', 1.1, [{ hl: [118, 72], hr: [82, 72] }, { hl: [48, 84], hr: [152, 84] }], { taps: [[100, 74]] });
+E('tap', 4, 'Full twist', 'Turn fully, arms swinging to tap the sides', 1.3, [{ t: -5, h: -8, hl: [42, 92], hr: [84, 90] }, { t: 5, h: 8, hl: [116, 90], hr: [158, 92] }], { taps: [[86, 90], [114, 90]] });
+E('tap', 5, 'Low twist', 'Twist at the hips, tapping hips and abdomen', 1.2, [{ t: -3, h: -6, hl: [50, 108], hr: [88, 104] }, { t: 3, h: 6, hl: [112, 104], hr: [150, 108] }], { taps: [[92, 104], [108, 104]] });
+E('tap', 6, 'Side-to-side hips', 'Shift the hips sideways while tapping', 1, SWAY);
+E('tap', 7, 'Lower body tap', 'Tap everything below the waist, feet too', 1.6, [sd({ t: 50, x: 96, fl: [100, 190], fr: [104, 190], hl: [114, 140], hr: [118, 142] }), sd({ t: 82, x: 90, fl: [100, 190], fr: [104, 190], hl: [108, 176], hr: [112, 178] })], { taps: [[104, 150], [104, 176]] });
+E('tap', 8, 'Lower back tap', 'Tap with the top of the wrist', .5, [sd({ t: 8, hl: [92, 104], hr: [94, 100], bl: 'back', br: 'back' }), sd({ t: 8, hl: [91, 110], hr: [93, 106], bl: 'back', br: 'back' })], { taps: [[93, 104]] });
+E('tap', 9, 'Stomach and sides', 'Tap the belly and around the sides', .6, [{ hl: [98, 96], hr: [102, 96] }, { hl: [86, 88], hr: [114, 88] }], { taps: [[100, 94]] });
+E('tap', 10, 'Chest', 'Tap across the chest', .45, [{ hl: [96, 74], hr: [104, 74] }, { hl: [93, 79], hr: [107, 79] }], { taps: [[100, 75]] });
+E('tap', 11, 'Left chest', 'Right hand taps the left chest', .45, [{ hl: [110, 72] }, { hl: [114, 77] }], { taps: [[111, 74]] });
+E('tap', 12, 'Right chest', 'Left hand taps the right chest', .45, [{ hr: [90, 72] }, { hr: [86, 77] }], { taps: [[89, 74]] });
+E('tap', 13, 'Left arm', 'From the armpit down the side and back up', 1.6, [{ hr: [150, 98], hl: [119, 71] }, { hr: [150, 98], hl: [146, 94] }]);
+E('tap', 14, 'Shoulders and neck', 'Tap the left shoulder and side of the neck', .45, [{ hl: [110, 60] }, { hl: [106, 57] }], { taps: [[108, 59]] });
+E('tap', 15, 'Back of the left arm and inside', 'Raise the arm and tap underneath', .5, [{ hr: [128, 16], hl: [118, 50] }, { hr: [128, 16], hl: [123, 38] }], { taps: [[121, 44]] });
+E('tap', 16, 'Right arm', 'Same pattern as the left arm', 1.6, [{ hl: [50, 98], hr: [81, 71] }, { hl: [50, 98], hr: [54, 94] }]);
+E('tap', 17, 'Right neck and shoulder', 'Tap the right shoulder and side of the neck', .45, [{ hr: [90, 60] }, { hr: [94, 57] }], { taps: [[92, 59]] });
+E('tap', 18, 'Back of the right arm and inside', 'Raise the arm and tap underneath', .5, [{ hl: [72, 16], hr: [82, 50] }, { hl: [72, 16], hr: [77, 38] }], { taps: [[79, 44]] });
+E('tap', 19, 'Head', 'Tap across the whole head', .5, [{ hl: [92, 28], hr: [108, 28] }, { hl: [89, 33], hr: [111, 33] }], { view: VF, taps: [[100, 29]] });
+E('tap', 20, 'Ears', 'Light taps around both ears', .45, [{ hl: [87, 42], hr: [113, 42] }, { hl: [86, 45], hr: [114, 45] }], { view: VF, taps: [[87, 42], [113, 42]] });
+E('tap', 21, 'Face', 'Fingertips tap the forehead and cheeks', .5, [{ hl: [94, 46], hr: [106, 46] }, { hl: [92, 40], hr: [108, 40] }], { view: VF, taps: [[100, 44]] });
+E('tap', 22, 'Jaw and cheeks', 'Tap along the jaw and cheekbones', .45, [{ hl: [91, 49], hr: [109, 49] }, { hl: [90, 52], hr: [110, 52] }], { view: VF, taps: [[91, 50], [109, 50]] });
+E('tap', 23, 'Mouth and nose', 'Gentle taps around the mouth and nose', .45, [{ hl: [97, 45], hr: [103, 45] }, { hl: [96, 49], hr: [104, 49] }], { view: VF, taps: [[100, 47]] });
+E('tap', 24, 'Whole face', 'Sweep the taps over the whole face', .9, [{ hl: [91, 52], hr: [109, 52] }, { hl: [95, 33], hr: [105, 33] }], { view: VF });
+E('tap', 25, 'Top of the head', 'Finish tapping on the crown', .45, [{ hl: [96, 28], hr: [104, 28] }, { hl: [94, 31], hr: [106, 31] }], { view: VF, taps: [[100, 28]] });
+E('face', 26, 'Nose bridge massage', 'Rub up and down the sides of the nose', .8, [{ hl: [97, 38], hr: [103, 38] }, { hl: [97, 45], hr: [103, 45] }], { view: VF });
+E('face', 27, 'Eye circles', 'Circle around the eyes along the brow bone', 1.6, [{ hl: [93, 34], hr: [107, 34] }, { hl: [89, 39], hr: [111, 39] }, { hl: [93, 44], hr: [107, 44] }, { hl: [97, 39], hr: [103, 39] }], { view: VF });
+E('face', 28, 'Ear circles', 'Hands over the ears, circle in both directions', 1.6, [{ hl: [87, 38], hr: [113, 38] }, { hl: [85, 42], hr: [115, 42] }, { hl: [87, 46], hr: [113, 46] }, { hl: [89, 42], hr: [111, 42] }], { view: VF });
+E('face', 29, 'Nose circles', 'Hands over the nose, circle in both directions', 1.6, [{ hl: [97, 41], hr: [103, 41] }, { hl: [95, 45], hr: [101, 45] }, { hl: [97, 49], hr: [103, 49] }, { hl: [99, 45], hr: [105, 45] }], { view: VF });
+E('face', 30, 'Alternate nostril breathing', 'Press one nostril, breathe out through the other', 4, [{ hr: [102, 46] }, { hr: [99, 46] }], { view: VF });
+E('face', 31, 'Temple press', 'Thumbs press into the hollows of the temples', 2, [{ hl: [88, 35], hr: [112, 35] }, { hl: [89, 36], hr: [111, 36] }], { view: VF, taps: [[88, 35], [112, 35]] });
+E('face', 32, 'Upper lip press', 'Knuckle presses just beneath the nose', 2, [{ hr: [101, 48] }, { hr: [100, 47] }], { view: VF, taps: [[100, 48]] });
+E('stand', 33, 'Side bends', 'Bend side to side, loose arms tapping', 1.8, [{ t: -16, h: -4, hl: [60, 104], hr: [92, 86] }, { t: 16, h: 4, hl: [108, 86], hr: [140, 104] }]);
+E('stand', 34, 'High twist', 'Arms higher, tapping collarbone, neck and back', 1.3, [{ t: -5, h: -8, hl: [40, 62], hr: [86, 64] }, { t: 5, h: 8, hl: [114, 64], hr: [160, 62] }], { taps: [[92, 66], [108, 66]] });
+E('stand', 35, 'Side-to-side hips', 'Shift the hips from side to side', 1, SWAY);
+E('stand', 36, 'Hip circles', 'Draw slow circles with the hips', 2.4, HIPC);
+E('stand', 37, 'Kidney massage', 'Backs of the wrists on the kidneys', .7, [sd({ t: 4, hl: [93, 92], hr: [94, 96], bl: 'back', br: 'back' }), sd({ t: 4, hl: [92, 96], hr: [93, 92], bl: 'back', br: 'back' })], { taps: [[93, 94]] });
+E('stand', 38, 'Stomach massage', 'Press into the abdomen', 1.4, [sd({ t: 6, hl: [110, 94], hr: [111, 98] }), sd({ t: 14, hl: [112, 98], hr: [113, 95] })], { taps: [[110, 96]] });
+E('stand', 39, 'Arm circles', 'Circle the arms backward as the body drops', 2, [{ y: 106, fl: [90, 190], fr: [110, 190], hl: [84, 8], hr: [116, 8] }, { y: 110, fl: [90, 190], fr: [110, 190], hl: [30, 64], hr: [170, 64] }, { y: 117, fl: [90, 190], fr: [110, 190], hl: [80, 121], hr: [120, 121] }, { y: 110, fl: [90, 190], fr: [110, 190], hl: [44, 28], hr: [156, 28] }]);
+E('stand', 40, 'Power-ups', 'Jump lightly, reach up and breathe out “hoo”', 1, [{ y: 124, fl: [90, 190], fr: [110, 190], hl: [78, 124], hr: [122, 124] }, { y: 100, fl: [90, 190], fr: [110, 190], hl: [84, 4], hr: [116, 4] }]);
+E('str', 1, 'Push-ups', 'Body in one line, lower the chest, press back up', 2.2, [sd({ x: 96, y: 150, t: 75, hl: [142, 190], hr: [146, 190], fl: [18, 188], fr: [20, 188], bl: 'back', br: 'back' }), sd({ x: 96, y: 170, t: 84, hl: [142, 190], hr: [146, 190], fl: [18, 188], fr: [20, 188], bl: 'back', br: 'back' })], { view: VL });
+E('str', 2, 'Prone cobra', 'Lie face down, lift the chest and arms', 2.4, [sd({ x: 90, y: 179, t: 88, h: 4, hl: [100, 185], hr: [104, 185], fl: [10, 188], fr: [12, 187] }), sd({ x: 90, y: 179, t: 68, h: -8, hl: [94, 168], hr: [98, 166], fl: [10, 186], fr: [12, 185], bl: 'up', br: 'up' })], { view: VL });
+E('str', 3, 'Burpee', 'Down to the ground, jump back up', 3.6, [sd({}), sd({ y: 162, t: 40, hl: [124, 190], hr: [127, 190], fl: [96, 190], fr: [100, 190] }), sd({ x: 80, y: 160, t: 76, hl: [128, 190], hr: [131, 190], fl: [6, 188], fr: [8, 188], bl: 'back', br: 'back' }), sd({ y: 162, t: 40, hl: [124, 190], hr: [127, 190], fl: [96, 190], fr: [100, 190] }), sd({ y: 100, hl: [98, 8], hr: [104, 8], fl: [98, 190], fr: [102, 190] })]);
+E('str', 4, 'Pike push-up', 'Hips high, bend the elbows to lower the head', 2.2, [sd({ x: 100, y: 118, t: 135, hl: [150, 190], hr: [153, 190], fl: [60, 190], fr: [63, 190], bl: 'back', br: 'back' }), sd({ x: 102, y: 120, t: 146, hl: [150, 190], hr: [153, 190], fl: [60, 190], fr: [63, 190], bl: 'back', br: 'back' })], { view: VL });
+E('str', 5, 'Squats', 'Sit the hips back and down, chest up', 2.2, [sd({ fl: [100, 190], fr: [104, 190] }), sd({ x: 88, y: 150, t: 28, hl: [156, 108], hr: [160, 110], fl: [100, 190], fr: [104, 190] })]);
+E('str', 6, 'Lunges', 'Step forward and lower the back knee', 2.4, [sd({ y: 112, fl: [70, 190], fr: [128, 190] }), sd({ x: 98, y: 148, fl: [70, 190], fr: [128, 190], hl: [92, 160], hr: [96, 160] })]);
+E('str', 7, 'Leg raise', 'Lie on your back and lift straight legs', 2.6, [sd({ x: 110, y: 178, t: -90, hl: [86, 186], hr: [90, 186], fl: [190, 186], fr: [192, 184] }), sd({ x: 110, y: 178, t: -90, hl: [86, 186], hr: [90, 186], fl: [124, 98], fr: [127, 100] })], { view: VL });
+E('str', 8, 'Run in place', 'Drive the knees up, swing the arms', .7, [sd({ y: 109, fl: [97, 190], fr: [118, 150], hl: [124, 96], hr: [80, 112] }), sd({ y: 109, fl: [118, 150], fr: [103, 190], hl: [80, 112], hr: [124, 96] })]);
+E('str', 9, 'Kicks', 'Kick forward from the hip, hands up', 1.4, [sd({ fl: [88, 190], fr: [108, 190], hl: [116, 54], hr: [112, 58] }), sd({ t: -12, fl: [90, 190], fr: [178, 104], hl: [118, 56], hr: [86, 90] })]);
+E('str', 10, 'Strikes', 'Punch straight out, then pull back', 1.6, [G, sd({ ...G, t: 6, hr: [160, 62] }), G, sd({ ...G, t: 6, hl: [158, 62] })]);
+E('str', 11, 'Jumps', 'Jump up and land softly', 1, [{ y: 126, fl: [90, 190], fr: [110, 190], hl: [76, 128], hr: [124, 128] }, { y: 96, fl: [90, 190], fr: [110, 190], hl: [80, 14], hr: [120, 14] }]);
+E('str', 12, 'Plank', 'Hold a straight line on the forearms', 3, [sd({ x: 94, y: 166, t: 84, hl: [162, 188], hr: [165, 188], fl: [14, 188], fr: [16, 187], bl: 'down', br: 'down' }), sd({ x: 94, y: 165, t: 84, hl: [162, 188], hr: [165, 188], fl: [14, 188], fr: [16, 187], bl: 'down', br: 'down' })], { view: VL });
+E('stretch', 1, 'Forward fold', 'Hinge at the hips and let the upper body hang', 4, [sd({ t: 12, fl: [100, 190], fr: [104, 190], hl: [110, 140], hr: [113, 142] }), sd({ x: 94, t: 162, h: -10, fl: [100, 190], fr: [104, 190], hl: [104, 190], hr: [108, 190] })]);
+E('stretch', 2, 'Pancake split', 'Sit with legs wide and fold forward', 4, [{ y: 176, fl: [22, 186], fr: [178, 186], hl: [60, 184], hr: [140, 184] }, { y: 176, tl: .5, fl: [22, 186], fr: [178, 186], hl: [44, 186], hr: [156, 186] }], { view: VSEAT });
+E('stretch', 3, 'Right leg stretch', 'Fold over the straight right leg', 4, [sd({ x: 80, y: 180, t: 8, fr: [162, 184], fl: [100, 186], hl: [120, 172], hr: [124, 174] }), sd({ x: 80, y: 180, t: 62, h: 6, fr: [162, 184], fl: [100, 186], hl: [154, 180], hr: [158, 181] })], { view: VL });
+E('stretch', 4, 'Left leg stretch', 'Fold over the straight left leg', 4, [{ v: 'side', f: -1, x: 120, y: 180, t: -8, fr: [38, 184], fl: [100, 186], hl: [80, 172], hr: [76, 174] }, { v: 'side', f: -1, x: 120, y: 180, t: -62, h: -6, fr: [38, 184], fl: [100, 186], hl: [46, 180], hr: [42, 181] }], { view: VL });
+E('stretch', 5, 'Side bend, right side', 'Reach up and over to the right', 4, [{ y: 178, ...XL, hl: [56, 176], hr: [144, 176] }, { y: 178, t: -22, h: -6, ...XL, hl: [58, 186], hr: [40, 100] }], { view: VSEAT });
+E('stretch', 6, 'Side bend, left side', 'Reach up and over to the left', 4, [{ y: 178, ...XL, hl: [56, 176], hr: [144, 176] }, { y: 178, t: 22, h: 6, ...XL, hl: [160, 100], hr: [142, 186] }], { view: VSEAT });
+E('stretch', 7, 'Pigeon, right leg', 'Right shin forward, left leg long behind', 5, [sd({ y: 174, t: 4, fr: [104, 188], fl: [20, 188], hl: [124, 188], hr: [127, 188] }), sd({ y: 174, t: 66, h: 6, fr: [104, 188], fl: [20, 188], hl: [170, 188], hr: [173, 188] })], { view: VL });
+E('stretch', 8, 'Pigeon, left leg', 'Left shin forward, right leg long behind', 5, [{ v: 'side', f: -1, y: 174, t: -4, fr: [96, 188], fl: [180, 188], hl: [76, 188], hr: [73, 188] }, { v: 'side', f: -1, y: 174, t: -66, h: -6, fr: [96, 188], fl: [180, 188], hl: [30, 188], hr: [27, 188] }], { view: VL });
+E('stretch', 9, 'Twist, right side', 'Lying down, let the knees drop to the right', 5, [{ x: 120, y: 125, t: -90, fl: [150, 131], fr: [150, 119], hl: [76, 188], hr: [76, 62], kl: 'fwd', kr: 'fwd' }, { x: 120, y: 125, t: -90, fl: [146, 147], fr: [150, 137], hl: [76, 188], hr: [76, 62], kl: 'down', kr: 'down' }], { view: VTOP, top: 1 });
+E('stretch', 10, 'Twist, left side', 'Lying down, let the knees drop to the left', 5, [{ x: 120, y: 125, t: -90, fl: [150, 131], fr: [150, 119], hl: [76, 188], hr: [76, 62], kl: 'fwd', kr: 'fwd' }, { x: 120, y: 125, t: -90, fl: [150, 113], fr: [146, 103], hl: [76, 188], hr: [76, 62], kl: 'up', kr: 'up' }], { view: VTOP, top: 1 });
+E('stretch', 11, 'Double knee to chest', 'Lie on your back and hug both knees in', 4, [sd({ x: 120, y: 178, t: -90, fl: [148, 188], fr: [151, 188], kl: 'up', kr: 'up', hl: [96, 186], hr: [100, 186] }), sd({ x: 120, y: 178, t: -90, fl: [124, 148], fr: [127, 150], kl: 'up', kr: 'up', hl: [104, 150], hr: [108, 152] })], { view: VL });
+E('stretch', 12, 'Plow', 'Hips over the head, toes toward the floor; skip it if your neck is sensitive', 6, [sd({ x: 120, y: 178, t: -90, fl: [122, 98], fr: [125, 100], hl: [146, 186], hr: [150, 186] }), sd({ x: 84, y: 124, t: -144, h: 20, fl: [20, 180], fr: [23, 182], hl: [110, 188], hr: [114, 188] })], { view: VL });
+const MEDPOSE = { id: 'med', p: 10, k: [{ y: 178, ...XL, hl: [56, 176], hr: [144, 176] }, { y: 178, tl: 1.04, ...XL, hl: [56, 176], hr: [144, 176] }], view: '20 70 160 128', taps: [] };
+for (const e of EX) { const af = e.view === VF ? .58 : ['tap-9', 'tap-10', 'tap-11', 'tap-12', 'tap-14', 'tap-17', 'stand-38'].includes(e.id) ? .8 : 0; if (af) e.k = e.k.map(x => Object.assign({ af }, x)); }
+const BYID = Object.fromEntries(EX.map(e => [e.id, e]));
+
+const STG = {
+  tap: { name: 'Tap massage', share: .30 },
+  face: { name: 'Face and pressure points', share: .08 },
+  stand: { name: 'Standing and organ massage', share: .12 },
+  str: { name: 'Strength', share: .20, strength: 1 },
+  stretch: { name: 'Stretching', share: .30 }
+};
+const STAGE_IDS = Object.keys(STG);
+
+/* ---------- rig ---------- */
+function base(p) { return Object.assign({ x: 100, y: 110, t: 0, h: 0, tl: 1, af: 1, v: 'front', f: 1 }, p); }
+function frame(p) {
+  const T = p.t * D, up = [Math.sin(T), -Math.cos(T)], n = [Math.cos(T), Math.sin(T)];
+  const hip = [p.x, p.y], neck = add(hip, mul(up, 52 * p.tl)), H = (p.t + p.h) * D;
+  const head = add(neck, [16 * Math.sin(H), -16 * Math.cos(H)]);
+  const shc = add(neck, mul(up, -6)), side = p.v === 'side';
+  return { up, n, hip, neck, head, shc, side, f: p.f, ang: p.t + p.h,
+    shL: side ? shc : add(shc, mul(n, -13)), shR: side ? shc : add(shc, mul(n, 13)),
+    hjL: side ? hip : add(hip, mul(n, -7)), hjR: side ? hip : add(hip, mul(n, 7)) };
+}
+function resolve(p) {
+  p = base(p); const F = frame(p), s = F.side;
+  return Object.assign({}, p, {
+    hl: p.hl || (s ? add(F.shL, [3 * p.f, 55]) : add(F.shL, [-4, 55])),
+    hr: p.hr || (s ? add(F.shR, [5 * p.f, 55]) : add(F.shR, [4, 55])),
+    fl: p.fl || (s ? [p.x - 3, 190] : [p.x - 10, 190]),
+    fr: p.fr || (s ? [p.x + 4, 190] : [p.x + 10, 190])
+  });
+}
+function ik(S, T, l1, l2) {
+  let v = sub(T, S), d = len(v);
+  if (d < 1e-6) { v = [0, 1]; d = 1; }
+  const dc = Math.min(l1 + l2 - .5, Math.max(Math.abs(l1 - l2) + 1, d)), u = mul(v, 1 / d);
+  const E2 = add(S, mul(u, dc)), th = Math.atan2(u[1], u[0]);
+  const al = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + dc * dc - l2 * l2) / (2 * l1 * dc))));
+  return { E: E2, J1: add(S, [l1 * Math.cos(th + al), l1 * Math.sin(th + al)]), J2: add(S, [l1 * Math.cos(th - al), l1 * Math.sin(th - al)]) };
+}
+function pick(c, pref, F, ref) {
+  if (ref) return len(sub(c.J1, ref)) <= len(sub(c.J2, ref)) ? c.J1 : c.J2;
+  const f = F.f || 1;
+  const sc = J => pref === 'down' ? J[1] : pref === 'up' ? -J[1] : pref === 'fwd' ? f * J[0] : pref === 'back' ? -f * J[0] : Math.abs((J[0] - F.hip[0]) * F.n[0] + (J[1] - F.hip[1]) * F.n[1]);
+  return sc(c.J1) >= sc(c.J2) ? c.J1 : c.J2;
+}
+function solve(p, A, B, s) {
+  const F = frame(p), pa = F.side ? 'down' : 'out', pl = F.side ? 'fwd' : 'out';
+  const r = k => A ? lp(A[k], B[k], s) : null;
+  const L = (k, S, T, l1, l2, pref) => { const c = ik(S, T, l1, l2); return [pick(c, pref, F, r(k)), c.E]; };
+  const [eL, hL] = L('eL', F.shL, p.hl, 30 * p.af, 28 * p.af, p.bl || pa), [eR, hR] = L('eR', F.shR, p.hr, 30 * p.af, 28 * p.af, p.br || pa);
+  const [kL, aL] = L('kL', F.hjL, p.fl, 41, 41, p.kl || pl), [kR, aR] = L('kR', F.hjR, p.fr, 41, 41, p.kr || pl);
+  return Object.assign(F, { eL, hL, eR, hR, kL, aL, kR, aR });
+}
+function prep(ex) {
+  if (ex.R) return;
+  ex.R = ex.k.map(resolve); ex.S = ex.R.map(r => solve(r));
+}
+function poseAt(ex, u) {
+  prep(ex);
+  const n = ex.R.length; if (n === 1) return ex.S[0];
+  const k = u * n, i = Math.floor(k) % n, j = (i + 1) % n, s = ease(k - Math.floor(k)), a = ex.R[i], b = ex.R[j];
+  const p = Object.assign({}, a, { x: lerp(a.x, b.x, s), y: lerp(a.y, b.y, s), t: lerp(a.t, b.t, s), h: lerp(a.h, b.h, s), tl: lerp(a.tl, b.tl, s), af: lerp(a.af, b.af, s), hl: lp(a.hl, b.hl, s), hr: lp(a.hr, b.hr, s), fl: lp(a.fl, b.fl, s), fr: lp(a.fr, b.fr, s) });
+  return solve(p, ex.S[i], ex.S[j], s);
+}
+
+/* ---------- figure drawing ---------- */
+const C = { skin: '#F3C7A1', skin2: '#D7A57F', top: '#2BB3A3', top2: '#1C8579', pants: '#2F435A', pants2: '#223246', shoe: '#F1F3F6', shoe2: '#C3CAD3', hair: '#3B2A25' };
+class Fig {
+  constructor(par, op) {
+    const g = this.g = el('g', op ? { opacity: op } : {}, par);
+    const L = (w, p) => el('line', { 'stroke-width': w, 'stroke-linecap': 'round' }, p || g);
+    const arm = () => { const a = el('g', {}, g); return { g: a, up: L(9, a), sl: L(11.5, a), fo: L(8, a), ha: el('circle', { r: 5.2 }, a) }; };
+    const leg = () => ({ th: L(13), sh: L(11), ft: L(7) });
+    this.shadow = el('ellipse', { fill: '#000', opacity: .2 }, g);
+    this.armLb = arm(); this.legL = leg(); this.legR = leg();
+    this.torso = el('path', { 'stroke-width': 5, 'stroke-linejoin': 'round' }, g);
+    this.pants = el('path', { 'stroke-width': 5, 'stroke-linejoin': 'round' }, g);
+    this.neck = L(8);
+    this.head = el('g', {}, g);
+    const fr = this.front = el('g', {}, this.head);
+    el('circle', { cx: 0, cy: -14, r: 5.5, fill: C.hair }, fr);
+    el('circle', { r: 13, fill: C.skin }, fr);
+    el('path', { d: 'M-13.6 1C-14.6-11-7-16.5 0-16.5S14.6-11 13.6 1C12-6 8-9 3-9C1-6-2-5.5-5-7.5C-8-6-11-4-13.6 1Z', fill: C.hair }, fr);
+    for (const x of [-5, 5]) { el('ellipse', { cx: x, cy: 2, rx: 1.7, ry: 2.3, fill: '#2A1E1B' }, fr); el('circle', { cx: x * 1.6, cy: 6.5, r: 2.2, fill: '#EE8577', opacity: .45 }, fr); }
+    el('path', { d: 'M-2.5 8Q0 10 2.5 8', stroke: '#8A4A3C', 'stroke-width': 1.3, fill: 'none', 'stroke-linecap': 'round' }, fr);
+    const sd2 = this.sideG = el('g', {}, this.head);
+    el('circle', { cx: -12, cy: -8, r: 5.5, fill: C.hair }, sd2);
+    el('circle', { r: 13, fill: C.skin }, sd2);
+    el('path', { d: 'M-13 4C-15-9-6-16.5 2-16.5S14-11 13.8-4C10-8 5-9 1-7C-1-2-3 3-6 6S-12 8-13 4Z', fill: C.hair }, sd2);
+    el('circle', { cx: -2, cy: 3, r: 2.6, fill: C.skin2 }, sd2);
+    el('ellipse', { cx: 7, cy: 1.5, rx: 1.5, ry: 2.2, fill: '#2A1E1B' }, sd2);
+    el('circle', { cx: 6, cy: 6.5, r: 2, fill: '#EE8577', opacity: .45 }, sd2);
+    el('path', { d: 'M9 8Q10.5 9 11.6 8.2', stroke: '#8A4A3C', 'stroke-width': 1.2, fill: 'none', 'stroke-linecap': 'round' }, sd2);
+    this.armLf = arm(); this.armR = arm();
+  }
+  set(P) {
+    const side = P.side, f = P.f || 1, ln = (e, a, b, c) => { e.setAttribute('x1', a[0].toFixed(1)); e.setAttribute('y1', a[1].toFixed(1)); e.setAttribute('x2', b[0].toFixed(1)); e.setAttribute('y2', b[1].toFixed(1)); if (c) e.setAttribute('stroke', c); };
+    const doArm = (A, sh, e, h, far) => { ln(A.up, sh, e, far ? C.skin2 : C.skin); ln(A.sl, sh, lp(sh, e, .42), far ? C.top2 : C.top); ln(A.fo, e, h, far ? C.skin2 : C.skin); A.ha.setAttribute('cx', h[0].toFixed(1)); A.ha.setAttribute('cy', h[1].toFixed(1)); A.ha.setAttribute('fill', far ? C.skin2 : C.skin); };
+    const doLeg = (Lg, hj, k, a, far, sgn) => {
+      ln(Lg.th, hj, k, far ? C.pants2 : C.pants); ln(Lg.sh, k, a, far ? C.pants2 : C.pants);
+      let fd; if (side) { const d = sub(a, k), l = len(d) || 1; fd = [f * d[1] / l * 8, -f * d[0] / l * 8]; } else fd = [sgn * 3.5, 6];
+      ln(Lg.ft, a, add(a, fd), far ? C.shoe2 : C.shoe);
+    };
+    const armL = side ? this.armLb : this.armLf, other = side ? this.armLf : this.armLb;
+    other.g.setAttribute('display', 'none'); armL.g.removeAttribute('display');
+    doArm(armL, P.shL, P.eL, P.hL, side); doArm(this.armR, P.shR, P.eR, P.hR, false);
+    doLeg(this.legL, P.hjL, P.kL, P.aL, side, -1); doLeg(this.legR, P.hjR, P.kR, P.aR, false, 1);
+    const up = P.up, n = side ? mul(P.n, f) : P.n, top = add(P.shc, mul(up, 5.5)), waist = add(P.hip, mul(up, 15)), chest = add(P.shc, mul(up, -10));
+    const pt = a => a[0].toFixed(1) + ' ' + a[1].toFixed(1);
+    let tp, pp;
+    if (side) {
+      tp = [add(top, mul(n, 7)), add(chest, mul(n, 11)), add(waist, mul(n, 8)), add(P.hip, mul(n, 9)), add(P.hip, mul(n, -9)), add(waist, mul(n, -8)), add(top, mul(n, -7))];
+      pp = [add(waist, mul(n, 8)), add(P.hip, mul(n, 9)), add(P.hip, mul(n, -9)), add(waist, mul(n, -8))];
+    } else {
+      tp = [add(top, mul(n, -15)), add(top, mul(n, 15)), add(waist, mul(n, 12)), add(P.hip, mul(n, 12)), add(P.hip, mul(n, -12)), add(waist, mul(n, -12))];
+      pp = [add(waist, mul(n, -12)), add(waist, mul(n, 12)), add(P.hip, mul(n, 12)), add(P.hip, mul(n, -12))];
+    }
+    this.torso.setAttribute('d', 'M' + tp.map(pt).join('L') + 'Z'); this.torso.setAttribute('fill', C.top); this.torso.setAttribute('stroke', C.top);
+    this.pants.setAttribute('d', 'M' + pp.map(pt).join('L') + 'Z'); this.pants.setAttribute('fill', C.pants); this.pants.setAttribute('stroke', C.pants);
+    ln(this.neck, P.neck, lp(P.neck, P.head, .5), C.skin);
+    this.head.setAttribute('transform', `translate(${P.head[0].toFixed(1)} ${P.head[1].toFixed(1)}) rotate(${P.ang.toFixed(1)})`);
+    this.front.setAttribute('display', side ? 'none' : 'inline'); this.sideG.setAttribute('display', side ? 'inline' : 'none');
+    this.sideG.setAttribute('transform', `scale(${f} 1)`);
+    const lift = Math.max(0, 186 - Math.max(P.aL[1], P.aR[1], P.hip[1] + 8));
+    this.shadow.setAttribute('cx', P.hip[0].toFixed(1)); this.shadow.setAttribute('cy', 191);
+    this.shadow.setAttribute('rx', (26 + 40 * Math.abs(Math.sin(P.ang * D))).toFixed(1)); this.shadow.setAttribute('ry', 4);
+    this.shadow.setAttribute('opacity', (.22 * Math.max(.25, 1 - lift / 30)).toFixed(2));
+  }
+}
+class View {
+  constructor(svg) {
+    this.svg = svg;
+    this.floor = el('rect', { x: -400, y: 190, width: 1000, height: 400, fill: '#0A3035' }, svg);
+    this.line = el('line', { x1: -400, y1: 190, x2: 600, y2: 190, stroke: '#2B7178', 'stroke-width': 1.5 }, svg);
+    this.mat = el('rect', { x: 18, y: 52, width: 170, height: 150, rx: 12, fill: '#145A61', stroke: '#2B7178' }, svg);
+    this.ghost = new Fig(svg, .3); this.fig = new Fig(svg);
+    this.tapG = el('g', {}, svg);
+    this.ghost.g.setAttribute('display', 'none');
+  }
+  setEx(ex) {
+    if (this.ex === ex) return;
+    this.ex = ex; prep(ex);
+    this.svg.setAttribute('viewBox', ex.view);
+    const top = !!ex.top;
+    this.floor.setAttribute('display', top ? 'none' : 'inline'); this.line.setAttribute('display', top ? 'none' : 'inline'); this.mat.setAttribute('display', top ? 'inline' : 'none');
+    this.fig.shadow.setAttribute('display', top ? 'none' : 'inline');
+    this.tapG.replaceChildren(); this.taps = ex.taps.map(([x, y]) => el('circle', { cx: x, cy: y, fill: 'none', stroke: '#F59A3C', 'stroke-width': 2 }, this.tapG));
+    if (reduce) { this.ghost.g.removeAttribute('display'); this.ghost.set(ex.S[1] || ex.S[0]); this.fig.set(ex.S[0]); this.taps.forEach(c => { c.setAttribute('r', 6); c.setAttribute('opacity', .8); }); }
+  }
+  draw(T) {
+    const ex = this.ex; if (!ex || reduce) return;
+    const u = (((T / ex.p) % 1) + 1) % 1; this.fig.set(poseAt(ex, u));
+    const n = ex.R.length, fr = (u * n) % 1;
+    for (const c of this.taps) { c.setAttribute('r', (3 + 12 * fr).toFixed(1)); c.setAttribute('opacity', (.75 * (1 - fr)).toFixed(2)); }
+  }
+}
+
+/* ---------- settings ---------- */
+const KEY = 'flow60-practice-v1';
+const defaults = () => ({ dur: 60, custom: null, trans: 3, sound: true, tones: true, vol: .5, med: 10, sp: '', order: STAGE_IDS.slice(), st: Object.fromEntries(STAGE_IDS.map(id => [id, { order: EX.filter(e => e.st === id).map(e => e.id), off: {}, w: {}, r: {}, sw: null, sr: null }])) });
+function load() {
+  let s = defaults();
+  try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); s = Object.assign(s, o); } } catch (e) { }
+  const d = defaults();
+  s.order = (s.order || []).filter(id => STG[id]); for (const id of STAGE_IDS) if (!s.order.includes(id)) s.order.push(id);
+  for (const id of STAGE_IDS) {
+    const st = s.st[id] = Object.assign({}, d.st[id], s.st[id] || {});
+    st.order = st.order.filter(x => BYID[x]); for (const x of d.st[id].order) if (!st.order.includes(x)) st.order.push(x);
+    st.off = st.off || {}; st.w = st.w || {}; st.r = st.r || {};
+  }
+  return s;
+}
+const hot = window.claude && window.claude.hot;
+let S = load();
+if (hot && hot.data && hot.data.settings) { try { S = Object.assign(S, hot.data.settings); } catch (e) { } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+if (hot && hot.snapshot) hot.snapshot(() => ({ settings: S }));
+
+const totalSec = () => (S.custom || S.dur) * 60;
+function autoFor(id) {
+  const st = S.st[id], n = st.order.filter(x => !st.off[x]).length || 1, slot = totalSec() * STG[id].share / n;
+  if (STG[id].strength) { const r = st.sr != null ? st.sr : Math.round(slot / 3); return { w: st.sw != null ? st.sw : Math.max(5, Math.round(slot - r)), r }; }
+  const r = st.sr != null ? st.sr : S.trans; return { w: st.sw != null ? st.sw : Math.max(5, Math.round(slot - r)), r };
+}
+function buildPlan() {
+  const plan = [];
+  for (const id of S.order) {
+    const st = S.st[id], a = autoFor(id), list = st.order.filter(x => !st.off[x]);
+    list.forEach((x, i) => plan.push({ ex: BYID[x], st: id, w: st.w[x] != null ? st.w[x] : a.w, r: st.r[x] != null ? st.r[x] : a.r, i: i + 1, n: list.length }));
+  }
+  if (plan.length) plan[plan.length - 1].r = 0;
+  return plan;
+}
+const planSec = p => p.reduce((t, s) => t + s.w + s.r, 0);
+const fmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), x = s % 60; return m + ':' + String(x).padStart(2, '0'); };
+const isCustom = () => S.custom || S.order.join() !== STAGE_IDS.join() || STAGE_IDS.some(id => { const st = S.st[id]; return st.sw != null || st.sr != null || Object.keys(st.off).length || Object.keys(st.w).length || Object.keys(st.r).length || st.order.join() !== EX.filter(e => e.st === id).map(e => e.id).join(); }) || S.trans !== 3;
+
+/* ---------- audio ---------- */
+let ac = null;
+const actx = () => { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } return ac; };
+function beep(fq, d, v) {
+  if (!S.sound || !ac) return;
+  try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'sine'; o.frequency.value = fq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v || .18, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + (d || .15)); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + (d || .15) + .05); } catch (e) { }
+}
+let tone = null;
+function startTones() {
+  const a = actx(); if (!a || tone) return;
+  try {
+    const m = a.createGain(), lpf = a.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 900; m.gain.value = 0; m.connect(lpf).connect(a.destination);
+    const oscs = [[110, .22], [164.8, .12], [220, .06], [329.6, .03]].map(([fq, v]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = fq; g.gain.value = v; o.connect(g).connect(m); o.start(); return o; });
+    const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = .1; lg.gain.value = .05; lfo.connect(lg).connect(m.gain); lfo.start();
+    m.gain.linearRampToValueAtTime(.35 * S.vol, a.currentTime + 4);
+    const bowl = () => { try { const t = a.currentTime; for (const [fq, v] of [[528, .08], [1056, .03], [792, .025]]) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = fq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * S.vol * 2, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + 7); o.connect(g).connect(lpf); o.start(t); o.stop(t + 7.2); } } catch (e) { } };
+    bowl(); const iv = setInterval(bowl, 18000);
+    tone = { m, oscs, lfo, iv };
+  } catch (e) { tone = null; }
+}
+function stopTones() {
+  if (!tone || !ac) return; const t = tone; tone = null; clearInterval(t.iv);
+  try { t.m.gain.cancelScheduledValues(ac.currentTime); t.m.gain.setValueAtTime(t.m.gain.value, ac.currentTime); t.m.gain.linearRampToValueAtTime(0, ac.currentTime + 2); setTimeout(() => { try { t.oscs.forEach(o => o.stop()); t.lfo.stop(); } catch (e) { } }, 2200); } catch (e) { }
+}
+function setToneVol() { if (tone && ac) try { tone.m.gain.setTargetAtTime(.35 * S.vol, ac.currentTime, .3); } catch (e) { } }
+let wl = null;
+async function wake() { try { if (navigator.wakeLock) wl = await navigator.wakeLock.request('screen'); } catch (e) { wl = null; } }
+function unwake() { try { if (wl) wl.release(); } catch (e) { } wl = null; }
+function fullscreen() { try { if (document.fullscreenElement) document.exitFullscreen(); else { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => { }); } } catch (e) { } }
+
+/* ---------- screens ---------- */
+let screen = 'home';
+function show(id) { screen = id; for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; window.scrollTo(0, 0); syncDock(); }
+const canEmbed = !/claude/i.test(location.hostname);
+const spEmbed = u => { const m = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/.exec(u || ''); return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0` : null; };
+let spSrc = null;
+function syncDock() {
+  const src = canEmbed ? spEmbed(S.sp) : null, dock = $('spDock');
+  if (src !== spSrc) { spSrc = src; dock.replaceChildren(); if (src) { const f = document.createElement('iframe'); f.src = src; f.width = '100%'; f.height = '152'; f.style.border = '0'; f.style.display = 'block'; f.title = 'Spotify player'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'; dock.appendChild(f); } }
+  dock.hidden = !(src && (screen === 'medpick' || screen === 'med'));
+}
+
+/* home */
+const hero = new View($('hero'));
+const HERO = ['tap-4', 'str-5', 'stand-33', 'str-9', 'stretch-7', 'tap-1'].map(id => BYID[id]);
+let heroI = 0, heroT = 0;
+function setHero() { const ex = HERO[heroI % HERO.length]; hero.setEx(ex); $('heroTag').textContent = ex.name; }
+function renderHome() {
+  for (const b of document.querySelectorAll('.dur')) b.setAttribute('aria-pressed', String(!S.custom && +b.dataset.min === S.dur));
+  const plan = buildPlan(), tot = planSec(plan), by = {};
+  for (const s of plan) by[s.st] = (by[s.st] || 0) + s.w + s.r;
+  const mx = Math.max(1, ...Object.values(by));
+  $('breakdown').innerHTML = S.order.map(id => `<div class="bk"><span>${STG[id].name}</span><i style="width:${((by[id] || 0) / mx * 100).toFixed(1)}%"></i><em>${fmt(by[id] || 0)}</em></div>`).join('') + `<div class="bk tot"><span>Workout total</span><span></span><em>${fmt(tot)}</em></div>`;
+  $('custNote').textContent = isCustom() ? 'Your custom order and timings are in use. Meditation is added at the end and is not counted here.' : 'Meditation is added at the end and is not counted here. Strength uses 40 seconds of work and 20 of rest at 60 minutes, scaled down for shorter workouts.';
+}
+for (const b of document.querySelectorAll('.dur')) b.addEventListener('click', () => { S.dur = +b.dataset.min; S.custom = null; save(); renderHome(); });
+
+/* player */
+const stage = new View($('stage'));
+const RC = 2 * Math.PI * 52;
+$('ringArc').setAttribute('stroke-dasharray', RC.toFixed(1));
+const P = { plan: [], i: 0, phase: 'ready', left: 5, dur: 5, paused: false, lastSec: -1 };
+function startPractice() {
+  actx(); P.plan = buildPlan(); if (!P.plan.length) return;
+  P.i = 0; P.phase = 'ready'; P.left = P.dur = 5; P.paused = false; P.lastSec = -1;
+  $('prog').innerHTML = S.order.filter(id => P.plan.some(s => s.st === id)).map(id => `<div data-st="${id}" style="flex:${P.plan.filter(s => s.st === id).reduce((t, s) => t + s.w + s.r, 0)}"><i style="width:0"></i></div>`).join('');
+  show('player'); wake(); setPlayIcon(); renderStep(); beep(660, .2);
+}
+function cur() { return P.plan[P.i]; }
+function renderStep() {
+  const s = cur(), nx = P.plan[P.i + 1];
+  const showEx = P.phase === 'work' ? s.ex : P.phase === 'ready' ? s.ex : nx ? nx.ex : s.ex;
+  const showStep = P.phase === 'rest' && nx ? nx : s;
+  stage.setEx(showEx);
+  $('pfig').classList.toggle('rest', P.phase !== 'work'); $('upTag').hidden = P.phase === 'work';
+  $('ring').classList.toggle('rest', P.phase !== 'work');
+  $('pStage').textContent = STG[showStep.st].name;
+  $('pCount').textContent = `Move ${showStep.i} of ${showStep.n}`;
+  $('pName').textContent = showEx.name; $('pCue').textContent = showEx.cue;
+  if (P.phase === 'work') { $('pPhase').textContent = STG[s.st].strength ? 'Work' : 'Now'; $('pNext').innerHTML = nx ? `Up next: <b></b>` : 'Last move, then meditation'; if (nx) $('pNext').querySelector('b').textContent = nx.ex.name; }
+  else if (P.phase === 'ready') { $('pPhase').textContent = 'Get ready'; $('pNext').textContent = 'The practice starts in a moment'; }
+  else { $('pPhase').textContent = STG[s.st].strength ? 'Active rest: shake out, breathe' : 'Rest and get ready'; $('pNext').textContent = ''; }
+  updateClock();
+}
+function updateClock() {
+  $('pSec').textContent = Math.ceil(P.left);
+  $('ringArc').setAttribute('stroke-dashoffset', (RC * (1 - Math.max(0, P.left) / (P.dur || 1))).toFixed(1));
+  let rem = P.left; for (let k = P.i + (P.phase === 'ready' ? 0 : 1); k < P.plan.length; k++) rem += P.plan[k].w + P.plan[k].r;
+  if (P.phase === 'work') rem += cur().r;
+  $('pTotal').textContent = fmt(rem) + ' left';
+  for (const d of $('prog').children) {
+    const id = d.dataset.st, steps = P.plan.map((s, k) => [s, k]).filter(([s]) => s.st === id), tot = steps.reduce((t, [s]) => t + s.w + s.r, 0) || 1;
+    let done = 0; for (const [s, k] of steps) { if (k < P.i) done += s.w + s.r; else if (k === P.i && P.phase !== 'ready') done += P.phase === 'work' ? s.w - P.left : s.w + s.r - P.left; }
+    d.firstChild.style.width = Math.min(100, done / tot * 100).toFixed(1) + '%';
+  }
+}
+function advance() {
+  const s = cur();
+  if (P.phase === 'ready') { P.phase = 'work'; P.left = P.dur = s.w; beep(880, .25); }
+  else if (P.phase === 'work' && s.r > 0 && P.i < P.plan.length - 1) { P.phase = 'rest'; P.left = P.dur = s.r; beep(520, .3); }
+  else goTo(P.i + 1);
+  P.lastSec = -1; renderStep();
+}
+function goTo(i) {
+  if (i >= P.plan.length) { finishPractice(); return; }
+  P.i = Math.max(0, i); P.phase = 'work'; P.left = P.dur = cur().w; P.lastSec = -1; beep(880, .25); renderStep();
+}
+function tickPlayer(dt) {
+  P.left -= dt;
+  const sec = Math.ceil(P.left);
+  if (sec !== P.lastSec) { P.lastSec = sec; if (P.phase !== 'rest' && sec <= 3 && sec >= 1) beep(740, .1, .12); }
+  if (P.left <= 0) advance(); else updateClock();
+}
+function setPlayIcon() { $('playIc').innerHTML = P.paused ? '<path d="M7 4.5v15l12-7.5z"/>' : '<path d="M8 5h3v14H8zM14 5h3v14h-3z"/>'; $('playBtn').setAttribute('aria-label', P.paused ? 'Resume' : 'Pause'); }
+function togglePause() { P.paused = !P.paused; setPlayIcon(); }
+function finishPractice() { unwake(); openMed('Practice complete'); }
+$('playBtn').addEventListener('click', togglePause);
+$('nextBtn').addEventListener('click', () => { if (P.phase === 'ready') advance(); else goTo(P.i + 1); });
+$('prevBtn').addEventListener('click', () => { if (P.phase === 'work' && P.dur - P.left < 2) goTo(P.i - 1); else goTo(P.i); });
+$('soundBtn').addEventListener('click', () => { S.sound = !S.sound; save(); syncSound(); });
+function syncSound() { $('soundBtn').setAttribute('aria-pressed', String(S.sound)); $('soundBtn').setAttribute('aria-label', S.sound ? 'Countdown beeps on' : 'Countdown beeps off'); $('waves').setAttribute('display', S.sound ? 'inline' : 'none'); }
+$('fsBtn').addEventListener('click', fullscreen);
+$('exitBtn').addEventListener('click', () => { P.paused = true; setPlayIcon(); $('exitDlg').hidden = false; $('resumeBtn').focus(); });
+$('resumeBtn').addEventListener('click', () => { $('exitDlg').hidden = true; P.paused = false; setPlayIcon(); });
+$('toMedBtn').addEventListener('click', () => { $('exitDlg').hidden = true; unwake(); openMed('Meditation'); });
+$('endBtn').addEventListener('click', () => { $('exitDlg').hidden = true; unwake(); goHome(); });
+
+/* meditation */
+const medView = new View($('medFig'));
+medView.floor.setAttribute('display', 'none'); medView.line.setAttribute('display', 'none');
+const M = { total: 600, left: 600, paused: false, t: 0 };
+function openMed(title) {
+  $('mpTitle').textContent = title;
+  for (const b of document.querySelectorAll('.mdur')) b.setAttribute('aria-pressed', String(+b.dataset.med === S.med));
+  $('tones').checked = S.tones; $('vol').value = S.vol; $('spUrl').value = S.sp; syncSp();
+  show('medpick'); $('medGo').focus();
+}
+function syncSp() { const ok = /^https:\/\/open\.spotify\.com\//.test(S.sp || ''); $('spLink').href = ok ? S.sp : 'https://open.spotify.com/search/meditation%20music'; $('spLink').textContent = ok ? 'Open my Spotify playlist' : 'Open Spotify'; }
+for (const b of document.querySelectorAll('.mdur')) b.addEventListener('click', () => { S.med = +b.dataset.med; save(); for (const c of document.querySelectorAll('.mdur')) c.setAttribute('aria-pressed', String(c === b)); });
+$('tones').addEventListener('change', e => { S.tones = e.target.checked; save(); });
+$('vol').addEventListener('input', e => { S.vol = +e.target.value; save(); setToneVol(); });
+$('spUrl').addEventListener('input', e => { S.sp = e.target.value.trim(); save(); syncSp(); syncDock(); });
+if (canEmbed) $('spNote').textContent = 'Paste a Spotify playlist, album or track link and a player appears in the corner; press play there. Full tracks need you to be signed in to Spotify in this browser, otherwise Spotify plays short previews. Turn the gentle tones off if you use Spotify.';
+$('medGo').addEventListener('click', () => {
+  actx(); M.total = M.left = S.med * 60; M.paused = false; M.t = 0; medView.setEx(MEDPOSE);
+  $('mPause').textContent = 'Pause'; show('med'); wake(); if (S.tones) startTones(); beep(528, 1.2, .12);
+});
+$('medSkip').addEventListener('click', goHome);
+$('mPause').addEventListener('click', () => { M.paused = !M.paused; $('mPause').textContent = M.paused ? 'Resume' : 'Pause'; if (M.paused) stopTones(); else if (S.tones) startTones(); });
+$('mEnd').addEventListener('click', () => endMed(false));
+function endMed(full) { stopTones(); unwake(); beep(528, 1.6, .14); $('doneMsg').textContent = full ? `You sat for ${Math.round(M.total / 60)} minutes. Your practice is complete.` : 'Your practice is complete.'; show('done'); $('homeBtn').focus(); }
+function tickMed(dt) {
+  M.left -= dt; M.t += dt;
+  const c = M.t % 10, inh = c < 4, s = inh ? ease(c / 4) : 1 - ease((c - 4) / 6), sc = .72 + .28 * s;
+  $('bCircle').style.transform = reduce ? '' : `scale(${sc.toFixed(3)})`;
+  const txt = inh ? 'Breathe in' : 'Breathe out'; if ($('bText').textContent !== txt) $('bText').textContent = txt;
+  $('mLeft').textContent = fmt(M.left);
+  if (M.left <= 0) endMed(true);
+}
+$('homeBtn').addEventListener('click', goHome);
+function goHome() { stopTones(); unwake(); renderHome(); show('home'); }
+$('medOnly').addEventListener('click', () => openMed('Meditation'));
+
+/* customize */
+const UP = '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>', DN = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function renderCust() {
+  $('cDur').value = S.custom ? 'custom' : String(S.dur); $('cMin').value = S.custom || 45; $('cMinL').hidden = !S.custom;
+  $('cTrans').value = S.trans; $('cSound').checked = S.sound;
+  $('cList').innerHTML = S.order.map((id, si) => {
+    const st = S.st[id], a = autoFor(id);
+    return `<section class="cs" data-st="${id}"><header><h3>${esc(STG[id].name)}</h3><span class="auto" id="au-${id}"></span><div class="mv"><button data-act="stUp" aria-label="Move ${esc(STG[id].name)} stage earlier" ${si ? '' : 'disabled'}>${UP}</button><button data-act="stDn" aria-label="Move ${esc(STG[id].name)} stage later" ${si < S.order.length - 1 ? '' : 'disabled'}>${DN}</button></div></header>
+<div class="srow"><label>Work per move (s)<input type="number" min="3" max="600" id="sw-${id}" value="${st.sw ?? ''}"></label><label>Rest after each move (s)<input type="number" min="0" max="300" id="sr-${id}" value="${st.sr ?? ''}"></label></div>
+<div class="colh"><span>On</span><span>No.</span><span>Move</span><span>Work s</span><span>Rest s</span><span></span><span></span></div>
+<ol class="cl">${st.order.map((x, k) => { const e = BYID[x]; return `<li data-ex="${x}" class="${st.off[x] ? 'off' : ''}"><input type="checkbox" id="on-${x}" ${st.off[x] ? '' : 'checked'} aria-label="Include ${esc(e.name)}"><span class="num">${e.n}</span><span class="nm">${esc(e.name)}</span><input type="number" min="3" max="600" id="w-${x}" value="${st.w[x] ?? ''}" aria-label="Work seconds for ${esc(e.name)}"><input type="number" min="0" max="300" id="r-${x}" value="${st.r[x] ?? ''}" aria-label="Rest seconds after ${esc(e.name)}"><button data-act="up" aria-label="Move ${esc(e.name)} earlier" ${k ? '' : 'disabled'}>${UP}</button><button data-act="dn" aria-label="Move ${esc(e.name)} later" ${k < st.order.length - 1 ? '' : 'disabled'}>${DN}</button></li>`; }).join('')}</ol></section>`;
+  }).join('');
+  refreshCust();
+}
+function refreshCust() {
+  for (const id of S.order) {
+    const st = S.st[id], a = autoFor(id), au = $('au-' + id);
+    if (au) au.textContent = `${st.order.filter(x => !st.off[x]).length} moves · ${a.w}s work · ${a.r}s rest each`;
+    const sw = $('sw-' + id), sr = $('sr-' + id); if (sw) sw.placeholder = autoFor0(id).w; if (sr) sr.placeholder = autoFor0(id).r;
+    for (const x of st.order) { const w = $('w-' + x), r = $('r-' + x); if (w) w.placeholder = a.w; if (r) r.placeholder = a.r; }
+  }
+  $('cTotal').textContent = fmt(planSec(buildPlan()));
+}
+function autoFor0(id) { const st = S.st[id], sw = st.sw, sr = st.sr; st.sw = null; st.sr = null; const a = autoFor(id); st.sw = sw; st.sr = sr; return a; }
+const num = v => { if (v === '' || v == null) return null; const n = Math.round(+v); return isFinite(n) && n >= 0 ? n : null; };
+$('cList').addEventListener('input', e => {
+  const t = e.target, id = t.id; if (!id) return;
+  const [kind, ...rest] = id.split('-'), key = rest.join('-');
+  if (kind === 'sw' || kind === 'sr') S.st[key][kind] = num(t.value);
+  else if (kind === 'on') { const ex = BYID[key]; if (t.checked) delete S.st[ex.st].off[key]; else S.st[ex.st].off[key] = true; t.closest('li').classList.toggle('off', !t.checked); }
+  else if (kind === 'w' || kind === 'r') { const ex = BYID[key], v = num(t.value); if (v == null) delete S.st[ex.st][kind][key]; else S.st[ex.st][kind][key] = v; }
+  save(); refreshCust();
+});
+$('cList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const act = b.dataset.act, li = b.closest('li'), sec = b.closest('.cs'), id = sec.dataset.st;
+  let focus;
+  if (act === 'stUp' || act === 'stDn') { const i = S.order.indexOf(id), j = act === 'stUp' ? i - 1 : i + 1; if (j < 0 || j >= S.order.length) return; [S.order[i], S.order[j]] = [S.order[j], S.order[i]]; focus = `.cs[data-st="${id}"] button[data-act="${act}"]`; }
+  else { const o = S.st[id].order, x = li.dataset.ex, i = o.indexOf(x), j = act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; focus = `li[data-ex="${x}"] button[data-act="${act}"]`; }
+  save(); renderCust();
+  const f = document.querySelector(focus); if (f && !f.disabled) f.focus(); else if (f) { const alt = f.parentElement.querySelector('button:not([disabled])'); if (alt) alt.focus(); }
+});
+$('cDur').addEventListener('change', e => { const v = e.target.value; if (v === 'custom') { S.custom = num($('cMin').value) || 45; } else { S.dur = +v; S.custom = null; } $('cMinL').hidden = !S.custom; save(); refreshCust(); });
+$('cMin').addEventListener('input', e => { const v = num(e.target.value); if (v && v >= 5) { S.custom = Math.min(180, v); save(); refreshCust(); } });
+$('cTrans').addEventListener('input', e => { const v = num(e.target.value); S.trans = v == null ? 3 : Math.min(60, v); save(); refreshCust(); });
+$('cSound').addEventListener('change', e => { S.sound = e.target.checked; save(); syncSound(); });
+$('cReset').addEventListener('click', () => { const keep = { tones: S.tones, vol: S.vol, med: S.med, sp: S.sp }; S = Object.assign(defaults(), keep); save(); renderCust(); syncSound(); });
+$('custBtn').addEventListener('click', () => { renderCust(); show('cust'); $('cDone').focus(); });
+$('cDone').addEventListener('click', goHome);
+$('startBtn').addEventListener('click', startPractice);
+
+/* keyboard (TV remotes send arrows and Enter) */
+addEventListener('keydown', e => {
+  if (screen === 'player' && $('exitDlg').hidden) {
+    if (e.key === ' ' || e.key === 'MediaPlayPause' || e.key === 'k') { e.preventDefault(); togglePause(); }
+    else if (e.key === 'ArrowRight' || e.key === 'MediaTrackNext') { e.preventDefault(); $('nextBtn').click(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'MediaTrackPrevious') { e.preventDefault(); $('prevBtn').click(); }
+    else if (e.key === 'Escape') { $('exitBtn').click(); }
+    else if (e.key === 'f') fullscreen();
+  } else if (screen === 'player' && e.key === 'Escape') $('resumeBtn').click();
+  else if (screen === 'med' && e.key === ' ') { e.preventDefault(); $('mPause').click(); }
+  else if (screen === 'cust' && e.key === 'Escape') goHome();
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (screen === 'player' || screen === 'med')) wake(); });
+
+/* loop */
+let last = performance.now(), T = 0;
+function loop(now) {
+  const dt = Math.max(0, Math.min(.25, (now - last) / 1000)); last = now; T += dt;
+  try {
+    if (screen === 'home') { heroT += dt; if (heroT > 4.5) { heroT = 0; heroI++; setHero(); } hero.draw(T); }
+    else if (screen === 'player') { if (!P.paused) tickPlayer(dt); stage.draw(T); }
+    else if (screen === 'med') { if (!M.paused) tickMed(dt); medView.draw(T); }
+  } catch (err) { console.error(err); }
+  requestAnimationFrame(loop);
+}
+syncSound(); setHero(); renderHome(); requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
