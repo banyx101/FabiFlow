@@ -3,7 +3,7 @@
 FabiFlow is a personal, full-screen guided practice player for Mike Chang's **Flow60** routine. It runs on a laptop or TV, shows one animated card at a time, and moves on by itself.
 
 Two ways it runs:
-- **Vercel (main use)**: behind a 4-digit PIN, with progress saved on the server and "practise with a friend". Project `fabiflow` in the Vercel team `RAB_tests` (setup still pending: see Open items).
+- **Vercel (main use)**: behind a 4-digit PIN, with progress saved on the server and "practise with a friend". Live at https://fabiflow.vercel.app (project `fabiflow`, team `RAB_tests`, Hobby plan; private Blob store `fabiflow-data`, region iad1).
 - **Static copy** (GitHub Pages https://banyx101.github.io/FabiFlow/ from `main`, or Claude): the same `index.html` without a server. It detects that `/api/me` is missing and runs in device-only mode: no PIN, progress in `localStorage`, no friend invites.
 
 This file carries over the context from the Claude chat where the app was designed and built.
@@ -22,7 +22,7 @@ This file carries over the context from the Claude chat where the app was design
 
 Environment variables on Vercel: `APP_PIN` (starting owner PIN; once the PIN is changed in the app its hash lives in `fabiflow/auth.json`, and deleting that file falls back to `APP_PIN`), `SESSION_SECRET` (≥16 chars, signs cookies; changing it logs every device out), `BLOB_READ_WRITE_TOKEN` (added when the Blob store is connected). Never put the PIN in the repo: it is public.
 
-Deploy: Vercel deploys are made from the files (not Git-connected); a commit to `main` only updates the GitHub Pages copy.
+Deploy: `npx vercel deploy --prod --yes` from the repo root with the user's own Vercel CLI login (the Vercel connector has no permission to create or deploy projects in this team). `.vercelignore` uploads only `index.html`, the PDF, `middleware.js`, `lib/`, `api/` and the package files. The project is not Git-connected, so a commit to `main` only updates the GitHub Pages copy. `.vercel/` and `.env.local` (holds the Blob token) are git-ignored.
 
 ## What the app does
 
@@ -76,7 +76,6 @@ To check poses, the earlier workflow rendered a grid of `View`s with `poseAt(ex,
 
 ## Open items
 
-- **Vercel setup pending (Dec 2026)**: creating the project through the Vercel connector failed with 403 (no permission to create projects in team `RAB_tests`). Still to do: create project `fabiflow` (framework: none), create a **private** Blob store connected to it, set `APP_PIN` and `SESSION_SECRET` (sensitive), deploy these files (not `scripts/`, `CLAUDE.md`, `.data`): `index.html`, `middleware.js`, `lib/`, `api/`, `package.json`, `package-lock.json`. The printout PDF is not uploaded; off GitHub Pages the button links to the GitHub Pages copy.
 - The PIN now protects the Vercel copy server-side (the earlier StatiCrypt idea is dropped). The GitHub Pages copy stays public and PIN-free unless the user turns Pages off; the user has not decided that.
 - Vercel Blob usage: a friend session polls about 1,800 reads an hour; fine for occasional use, watch it on the Hobby plan.
 - Wake lock may be refused by some browsers; the screen can still dim.

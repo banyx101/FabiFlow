@@ -1287,8 +1287,7 @@ $('cReset').addEventListener('click', () => { S.modes[mode] = modeDefaults(mode)
 $('custBtn').addEventListener('click', () => { renderCust(); show('cust'); $('cDone').focus(); });
 $('cDone').addEventListener('click', goHome);
 $('startBtn').addEventListener('click', startPractice);
-// The PDF ships with the GitHub Pages copy; other hosts (Claude, Vercel) link to it there.
-if (!canEmbed || !/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) { const pb = $('printBtn'); pb.href = 'https://banyx101.github.io/FabiFlow/FabiFlow-printout-A3.pdf'; pb.removeAttribute('download'); pb.target = '_blank'; pb.rel = 'noopener'; }
+if (!canEmbed) { const pb = $('printBtn'); pb.href = 'https://banyx101.github.io/FabiFlow/FabiFlow-printout-A3.pdf'; pb.removeAttribute('download'); pb.target = '_blank'; pb.rel = 'noopener'; }
 
 /* keyboard (TV remotes send arrows and Enter) */
 addEventListener('keydown', e => {
