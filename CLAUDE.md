@@ -9,6 +9,7 @@ This file carries over the context from the Claude chat where the app was design
 - `index.html` — the whole app: HTML, CSS and JavaScript in one file. No build step, no dependencies. The only thing it loads from outside is Google Fonts (Inter, Space Grotesk).
 - `CLAUDE.md` — this file.
 - `README.md` — short overview for people.
+- `FabiFlow-printout-A3.pdf` — the 4-page printable sheet (tap massage 1–25, 26–40, strength, stretching + meditation) as a vector A3 PDF, linked from the start screen's "Download printout" button. It was rendered from the Claude Design canvas pages (A4 layout scaled up to A3) with headless Chrome.
 
 Deploy = commit to `main`; Pages rebuilds in a minute or two.
 
@@ -52,7 +53,7 @@ To check poses, the earlier workflow rendered a grid of `View`s with `poseAt(ex,
 
 ## Related things made in the chat (outside this repo)
 
-- A 4-page printable A4 sheet (tap massage 1–25, 26–40, strength, stretching + meditation) built on a Claude Design canvas; export it as PDF from that canvas if a copy is wanted here.
+- The printable sheet's editable source is a Claude Design canvas (4 A4 artboards); the PDF in this repo is the A3 export of it. The printout figures are the simpler stick-figure style, not the app's animated character.
 - A Claude artifact copy of the app ("Flow60 daily practice"), kept identical to `index.html`.
 
 ## Open items

@@ -6,6 +6,7 @@ A full-screen guided player for the Flow60 daily practice, for a laptop or TV.
 - **Evening** (15, 20 or 25 minutes): the same 12 stretches, belly breathing lying down, and a lying meditation.
 - The clock suggests morning or evening; you can switch.
 - Animated cards move on by themselves; reorder moves and set work and rest times in Customize.
+- A printable A3 sheet of every move is included: `FabiFlow-printout-A3.pdf` (also a button on the start screen).
 
 Open it at https://banyx101.github.io/FabiFlow/
 
