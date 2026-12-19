@@ -352,6 +352,12 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 </div>
 </section>
 
+<section id="moved" class="screen" hidden style="min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:32px 20px;background:radial-gradient(90% 80% at 50% 20%,var(--g1),var(--deep))">
+<h2 style="font-size:clamp(34px,4.4vw,64px)">FabiFlow has moved</h2>
+<p style="margin:0;color:var(--mute);max-width:32em;font-size:clamp(16px,1.4vw,22px)">The practice app now opens on its own site, protected by a PIN. Your progress is saved there.</p>
+<a class="primary" id="movedGo" href="https://fabiflow.vercel.app/" style="display:inline-flex;align-items:center;min-height:60px;padding:0 34px;border-radius:14px;font-size:19px;text-decoration:none">Open FabiFlow</a>
+</section>
+
 <div id="spDock" hidden></div>
 <script>
 {
@@ -1345,8 +1351,13 @@ function loop(now) {
 }
 syncSound(); setMode(mode); requestAnimationFrame(loop);
 
-/* start-up: find out whether a server is there and who we are */
-api('/api/me').then(r => {
+/* start-up: find out whether a server is there and who we are.
+   The app only runs with its server (Vercel, behind the PIN) or on a local test host; any other copy
+   (GitHub Pages, a downloaded file, Claude) shows a screen that sends you to the Vercel site. */
+const devHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+function showMoved() { show('moved'); $('movedGo').focus(); }
+if (location.protocol === 'file:' || /github\.io$/i.test(location.hostname) || !canEmbed) showMoved();
+else api('/api/me').then(r => {
   if (r.status === 200 && r.data && (r.data.role === 'owner' || r.data.role === 'guest')) {
     try { sessionStorage.removeItem('ff-reload'); } catch (e) { }
     role = r.data.role;
@@ -1354,7 +1365,7 @@ api('/api/me').then(r => {
     syncPR().then(() => { if (screen === 'home') renderHome(); });
     loadRoom();
     renderHome();
-  } else if (!locked(r)) renderHome();
+  } else if (!locked(r)) { if (devHost) renderHome(); else showMoved(); }
 });
 }
 </script>

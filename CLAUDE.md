@@ -4,7 +4,7 @@ FabiFlow is a personal, full-screen guided practice player for Mike Chang's **Fl
 
 Two ways it runs:
 - **Vercel (main use)**: behind a 4-digit PIN, with progress saved on the server and "practise with a friend". Live at https://fabiflow.vercel.app (project `fabiflow`, team `RAB_tests`, Hobby plan; private Blob store `fabiflow-data`, region iad1).
-- **Static copy** (GitHub Pages https://banyx101.github.io/FabiFlow/ from `main`, or Claude): the same `index.html` without a server. It detects that `/api/me` is missing and runs in device-only mode: no PIN, progress in `localStorage`, no friend invites.
+- **Anywhere else** (GitHub Pages https://banyx101.github.io/FabiFlow/ from `main`, a downloaded file, Claude): the user wants the app usable only through Vercel. `index.html` shows a "FabiFlow has moved" screen (`#moved`) with a button to https://fabiflow.vercel.app instead of the app: at once on `github.io`, `file:` and Claude hosts, and on any other host when `/api/me` is missing. Device-only mode (no server: no PIN, progress in `localStorage`, no invites) still runs on `localhost` / `127.0.0.1` for testing. This only stops casual use: the repo is public, so the code itself can still be read; the PIN protects the data on the server.
 
 This file carries over the context from the Claude chat where the app was designed and built.
 
@@ -76,7 +76,7 @@ To check poses, the earlier workflow rendered a grid of `View`s with `poseAt(ex,
 
 ## Open items
 
-- The PIN now protects the Vercel copy server-side (the earlier StatiCrypt idea is dropped). The GitHub Pages copy stays public and PIN-free unless the user turns Pages off; the user has not decided that.
+- The PIN protects the Vercel copy server-side (the earlier StatiCrypt idea is dropped). The GitHub Pages copy only shows the "moved" screen (Dec 2026); the printout PDF is still downloadable there.
 - Vercel Blob usage: a friend session polls about 1,800 reads an hour; fine for occasional use, watch it on the Hobby plan.
 - Wake lock may be refused by some browsers; the screen can still dim.
 

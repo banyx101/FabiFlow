@@ -9,10 +9,10 @@ A full-screen guided player for the Flow60 daily practice, for a laptop or TV.
 - Progress: a calendar of your sessions, streaks and awards, and an optional gentle reminder when you missed days.
 - Practise with a friend: send a link and a PIN, and their screen follows your practice.
 - Meditation has a soft breathing sound (no music) and works next to Spotify.
-- On Vercel the app is behind a 4-digit PIN and saves progress on the server; the static copy keeps everything on the device.
+- The app is behind a 4-digit PIN on Vercel and saves progress on the server.
 - A printable A3 sheet of every move is included: `FabiFlow-printout-A3.pdf` (also a button on the start screen).
 
-Open it at https://banyx101.github.io/FabiFlow/
+Open it at https://fabiflow.vercel.app (PIN protected). The old GitHub Pages address only points there.
 
 The app is `index.html`: plain HTML, CSS and JavaScript, no build step. The PIN gate and the small JSON API for Vercel are in `middleware.js`, `api/` and `lib/`. Run it locally with `APP_PIN=1234 npm run dev`. Project notes for development are in `CLAUDE.md`.
 
