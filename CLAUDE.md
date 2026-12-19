@@ -1,27 +1,45 @@
 # FabiFlow — project context
 
-FabiFlow is a personal, full-screen guided practice player for Mike Chang's **Flow60** routine. It runs on a laptop or TV, shows one animated card at a time, and moves on by itself. It is hosted on GitHub Pages at https://banyx101.github.io/FabiFlow/ from the `main` branch, root folder.
+FabiFlow is a personal, full-screen guided practice player for Mike Chang's **Flow60** routine. It runs on a laptop or TV, shows one animated card at a time, and moves on by itself.
+
+Two ways it runs:
+- **Vercel (main use)**: behind a 4-digit PIN, with progress saved on the server and "practise with a friend". Project `fabiflow` in the Vercel team `RAB_tests` (setup still pending: see Open items).
+- **Static copy** (GitHub Pages https://banyx101.github.io/FabiFlow/ from `main`, or Claude): the same `index.html` without a server. It detects that `/api/me` is missing and runs in device-only mode: no PIN, progress in `localStorage`, no friend invites.
 
 This file carries over the context from the Claude chat where the app was designed and built.
 
 ## Files
 
-- `index.html` — the whole app: HTML, CSS and JavaScript in one file. No build step, no dependencies. The only thing it loads from outside is Google Fonts (Inter, Space Grotesk).
+- `index.html` — the whole app: HTML, CSS and JavaScript in one file. No build step, no client dependencies. The only thing it loads from outside is Google Fonts (Inter, Space Grotesk).
+- `middleware.js` — Vercel Routing Middleware: every page needs a valid session cookie, otherwise it serves the PIN screen (`lib/pinpage.js`) with status 401. `/api/*` is not matched; the functions check the cookie themselves.
+- `api/` — Vercel functions (Web `Request`/`Response`, named `GET`/`POST` exports): `login`, `logout`, `me`, `pin` (change PIN), `progress` (practice log), `room` (friend sync).
+- `lib/token.js` — HMAC-signed session token in the HttpOnly cookie `ff_s` (Web Crypto, also used by the middleware). `lib/auth.js` — PIN checks (PBKDF2), per-IP lockout, helpers. `lib/store.js` — JSON documents in a **private Vercel Blob store** (`fabiflow/*.json`, reads with `useCache: false`, writes with `ifMatch` retries); without `BLOB_READ_WRITE_TOKEN` it uses JSON files in `./.data` (or `FABIFLOW_DATA_DIR`).
+- `scripts/dev.mjs` — local stand-in for Vercel (middleware + api + static files): `APP_PIN=1234 npm run dev` → http://localhost:3000. `.claude/launch.json` (git-ignored) starts it for the browser pane.
+- `package.json` — `"type": "module"`, deps `@vercel/blob`, `@vercel/functions` (server only).
 - `CLAUDE.md` — this file.
 - `README.md` — short overview for people.
 - `FabiFlow-printout-A3.pdf` — the 4-page printable sheet (tap massage 1–25, 26–40, strength, stretching + meditation) as a vector A3 PDF, linked from the start screen's "Download printout" button. It was rendered from the Claude Design canvas pages (A4 layout scaled up to A3) with headless Chrome.
 
-Deploy = commit to `main`; Pages rebuilds in a minute or two.
+Environment variables on Vercel: `APP_PIN` (starting owner PIN; once the PIN is changed in the app its hash lives in `fabiflow/auth.json`, and deleting that file falls back to `APP_PIN`), `SESSION_SECRET` (≥16 chars, signs cookies; changing it logs every device out), `BLOB_READ_WRITE_TOKEN` (added when the Blob store is connected). Never put the PIN in the repo: it is public.
+
+Deploy: Vercel deploys are made from the files (not Git-connected); a commit to `main` only updates the GitHub Pages copy.
 
 ## What the app does
 
 - **Start screen**: choose **Morning** or **Evening**. The mode is picked from the device clock on every visit (`clockMode()`: 04:00–14:59 → morning, otherwise evening) and marked "Suggested now"; the user can switch. The manual choice is deliberately not saved, so the clock decides each time.
 - **Morning** (20 / 30 / 60 min): tap massage 1–25 → face and pressure points 26–32 → standing and organ massage 33–40 → strength (12) → stretching (12), then a meditation picker (10 / 20 / 30 min, not counted in workout time).
-- **Evening** (15 / 20 / 25 min): the same 12 stretches → belly breathing lying down → lying meditation (fine to fall asleep). Night theme (`body[data-mode=evening]`), no 3-2-1 countdown beeps, quieter chimes, optional gentle tones during breathing and meditation, ends on a "Good night" screen.
+- **Evening** (15 / 20 / 25 min): the same 12 stretches → belly breathing lying down → lying meditation (fine to fall asleep). Night theme (`body[data-mode=evening]`), no 3-2-1 countdown beeps, quieter chimes, optional breathing sound during breathing and meditation, ends on a "Good night" screen.
 - **Player**: animated figure, name, cue, countdown ring, "Up next", stage progress bar; controls for previous / pause / next / sounds / full screen / exit. Keyboard and TV remote: arrows skip, Space pauses, Esc exits, F full screen.
 - **Customize** (per mode): reorder stages and moves, untick moves, set work and rest seconds per move, per stage, default rest between moves, custom total length. Empty boxes use the automatic value.
-- **Meditation**: breathing circle (in 4 s, out 6 s), seated figure, built-in Web Audio tones with volume. Spotify: a pasted playlist / album / track link becomes an embedded player in the corner when the page is NOT inside Claude's sandbox (`canEmbed` checks the hostname); inside Claude it falls back to an "Open Spotify" link.
+- **Meditation**: breathing circle (in 4 s, out 6 s), seated figure. Sound = `breathCue()`: one soft low sine (with a quiet octave and fifth, low-passed) that swells and fades over each breath, gliding up on the in-breath and down on the out-breath, silence between. The user explicitly does not want background drones, bowls or music (they use Spotify). Setting `S.tones` + `S.vol`. The same cues follow the breathing text in the evening breathing / lying meditation stages; pausing stops them. Spotify: a pasted playlist / album / track link becomes an embedded player in the corner when the page is NOT inside Claude's sandbox (`canEmbed` checks the hostname); inside Claude it falls back to an "Open Spotify" link.
 - **Saved settings**: `localStorage` key `flow60-practice-v1`, shape `{trans, sound, tones, vol, med, sp, modes: {morning: {...}, evening: {...}}}`. `load()` migrates the older single-mode shape into `modes.morning`. Keep the key and ids stable so saved settings keep working.
+
+- **Timers** run on real elapsed time (`logic()` on a 250 ms interval and on every frame; `tickPlayer` carries leftover time across steps), so a background tab or a slow TV catches up. Drawing stays on `requestAnimationFrame`. Work time is at least 3 s.
+- **TV / old browsers**: every `dvh` has a `vh` fallback before it; no `inset`, `aspect-ratio`, `replaceChildren`, `??` or `?.` in `index.html` (older TV Chromium). Missing `dvh` support was the likely cause of the "half the screen" TV problem (the player's figure panel collapsed).
+- **PIN**: owner PIN (starts as `APP_PIN`), keypad screen, "Remember this device" (1-year cookie, otherwise 12 h and a browser-session cookie). 5 wrong tries per IP → lockout 1 min, doubling, max 1 h (`fabiflow/attempts.json`). "Lock this device" and "Change PIN" are on the Progress screen. Changing the PIN does not log out other remembered devices.
+- **Progress**: sessions `{id, day, mode: morning|evening|med, planned, done, full, at}`; `day` is the local date shifted by −4 h, so a session after midnight counts for the evening before. Stored local-first in `localStorage` `fabiflow-progress-v1` and merged with `fabiflow/progress.json` on load and after each session (union by id; `prefs.reminders` wins by `updated`). A session counts toward streaks/awards when at least half was done (meditation: 5 min or the full sit). Streak = consecutive counted days ending today or yesterday. Awards (`AWARDS`) are derived from best streak, total counted sessions and days with both morning and evening. Progress screen: tiles, month calendar (dots per mode, faded = partial), awards, recent sessions, reminder toggle.
+- **Missed-day reminder** on the start screen when the last counted day is before yesterday and nothing is done today; "Not today" hides it for the day, "Turn off these reminders" sets `prefs.reminders = false` (synced; back on under Progress). The user asked for this option because reminders can feel stressful: keep the tone gentle.
+- **Practise with a friend**: the owner creates a room (`fabiflow/room.json` points to it so all owner devices see it; `fabiflow/rooms/<code>.json` holds a hashed per-invite 4-digit PIN, 12 h expiry, and the latest player state). Invite = link `/?join=<code>` + that PIN; the friend gets a guest cookie scoped to that room and cannot see the owner's progress. The owner's app sends its state (`roomState()`: screen, plan as ids and times, step, phase, seconds left, paused) on every change plus a 15 s heartbeat; the friend polls every 2 s, corrects for clock offset with the server time, and replays elapsed time locally, so both timers match to the second. The friend has no play/pause/skip; X or Esc stops following. The friend's "seen" ping goes to a separate blob so it never overwrites the state.
 
 ## Timing rules
 
@@ -58,11 +76,13 @@ To check poses, the earlier workflow rendered a grid of `View`s with `poseAt(ex,
 
 ## Open items
 
-- **PIN protection was started and then paused by the user.** Constraints found: GitHub Pages on a free plan is public and the repo must be public, so real access control needs another host (e.g. Cloudflare Pages + Cloudflare Access). The drafted approach was a StatiCrypt-style gate: the app encrypted with AES-GCM, key from PBKDF2-SHA256 over the PIN, a keypad PIN screen with "Remember this device", and a "Lock this device" button in the app. A short numeric PIN can be brute-forced offline by a determined person, and earlier commits in this public repo still contain the unencrypted app unless history is rewritten (destructive; needs the user's explicit go-ahead). Do not resume this without the user asking.
+- **Vercel setup pending (Dec 2026)**: creating the project through the Vercel connector failed with 403 (no permission to create projects in team `RAB_tests`). Still to do: create project `fabiflow` (framework: none), create a **private** Blob store connected to it, set `APP_PIN` and `SESSION_SECRET` (sensitive), deploy these files (not `scripts/`, `CLAUDE.md`, `.data`): `index.html`, `middleware.js`, `lib/`, `api/`, `package.json`, `package-lock.json`. The printout PDF is not uploaded; off GitHub Pages the button links to the GitHub Pages copy.
+- The PIN now protects the Vercel copy server-side (the earlier StatiCrypt idea is dropped). The GitHub Pages copy stays public and PIN-free unless the user turns Pages off; the user has not decided that.
+- Vercel Blob usage: a friend session polls about 1,800 reads an hour; fine for occasional use, watch it on the Hobby plan.
 - Wake lock may be refused by some browsers; the screen can still dim.
 
 ## Working rules for this repo
 
-- Keep it a single self-contained `index.html` unless the user asks otherwise. Plain JS, no bundling or minifying.
-- Run a syntax check on the script after edits, and look at the page (start screen, player, customize, meditation, both modes) before pushing.
+- Keep the app a single self-contained `index.html` (the server parts live in `middleware.js`, `api/`, `lib/`). Plain JS, no bundling or minifying.
+- Run a syntax check on the script after edits, and look at the page (start screen, player, customize, meditation, progress, both modes, a friend following in a second tab on 127.0.0.1) with `npm run dev` before deploying. Check a TV size (1920×1080 and 960×540) too.
 - Push only when the user asks for an update to go live.
