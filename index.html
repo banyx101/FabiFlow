@@ -202,13 +202,17 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 #bCircle{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:radial-gradient(circle,rgba(53,184,168,.35),rgba(53,184,168,.08) 65%,transparent 70%);border:2px solid rgba(53,184,168,.5)}
 #medFig{position:relative;width:72%;height:72%}
 #bText{font:600 clamp(24px,3vw,44px)/1.1 'Space Grotesk',sans-serif;margin:0}
-#spDock{position:fixed;right:16px;bottom:16px;width:min(400px,calc(100vw - 32px));z-index:6;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#121212}
-#spDock.away{left:-9999px;right:auto;visibility:hidden}
+#spDock{position:relative;margin:0 auto;padding:16px;width:min(640px,100%);background:var(--deep)}
+#spDock .spIn{border-radius:14px;overflow:hidden;background:#121212}
+#spDock .spBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;font-size:13px;color:#B3B3B3}
+#spDock .spBar a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#1ED760;color:#04210E;font-weight:700;text-decoration:none}
+#spDock.away{position:fixed;left:-9999px;top:0;visibility:hidden}
+@media (min-width:861px){body.dockon #spDock{position:fixed;right:16px;bottom:16px;width:400px;padding:0;z-index:6;background:transparent;margin:0}body.dockon #spDock .spIn{box-shadow:0 10px 30px rgba(0,0,0,.45)}body.dockon #spDock .spBar{display:none}}
 body.dockon #prog,body.dockon .ctrls{margin-right:420px}
 body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 @media (min-width:1400px){body.dockon .ctrls{justify-content:center;margin-left:420px}}
 @media (min-width:861px) and (max-width:1100px){body.dockon .ctrls{gap:8px;margin-right:404px;padding-left:16px;padding-right:8px}body.dockon .ctrls button{min-width:58px;padding:0 12px}body.dockon #playBtn{min-width:80px}}
-@media (max-width:860px){body.dockon #prog,body.dockon .ctrls{margin-right:0;margin-left:0}body.dockon .ctrls{justify-content:center}body.dockon #player{padding-bottom:100px}}
+@media (max-width:860px){body.dockon #prog,body.dockon .ctrls{margin-right:0;margin-left:0}body.dockon .ctrls{justify-content:center}}
 #mLeft{font:700 clamp(36px,4.6vw,72px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;margin:0}
 </style>
 <section id="medpick" class="screen" hidden>
@@ -366,7 +370,17 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 .bgpick{display:grid;gap:4px;font-size:14px;color:var(--mute)}#bgBtns{display:flex;flex-wrap:wrap;gap:8px}#bgBtns button.on{background:rgba(53,184,168,.25);border-color:var(--teal)}
 .cg .wide{flex:1 1 22em}.cg .wide input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 10px;font-size:16px;color:var(--ink)}
 #cMsg:empty{display:none}
-@media (max-width:640px){.cl li,.colh{grid-template-columns:36px minmax(0,1fr) 4.4em 4.4em 6.4em 40px 40px}.cl .num,.colh span:nth-child(2){display:none}}
+@media (max-width:700px){
+.cs header{gap:6px 12px}.cs header h3{flex:1 1 auto}.cs header .auto{order:3;flex:1 1 100%}
+.cl li,.colh{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr) 44px 44px;grid-template-areas:"chk nm nm nm up dn" ". w r clip clip clip";row-gap:6px;padding:10px 8px}
+.colh{grid-template-areas:". w r clip clip clip";padding:6px 18px 0}
+.cl .num,.colh span:nth-child(1),.colh span:nth-child(2),.colh span:nth-child(3),.colh span:nth-child(7),.colh span:nth-child(8){display:none}
+.cl li>input[type=checkbox]{grid-area:chk}.cl .nm{grid-area:nm;font-weight:600}
+.cl li>input[id^="w-"],.colh span:nth-child(4){grid-area:w}.cl li>input[id^="r-"],.colh span:nth-child(5){grid-area:r}
+.cl .clipc,.colh span:nth-child(6){grid-area:clip}
+.cl li>button[data-act=up]{grid-area:up}.cl li>button[data-act=dn]{grid-area:dn}
+.srow label{flex:1 1 9em}.srow input{width:100%}
+}
 </style>
 <section id="cust" class="screen" hidden>
 <div class="chead"><h2 id="cTitle">Customize</h2><span>Workout total <span id="cTotal">60:00</span></span><span class="sp"></span><button id="cDone" class="primary">Done</button></div>
@@ -982,16 +996,29 @@ function show(id) { screen = id; for (const s of document.querySelectorAll('.scr
 const canEmbed = !/claude/i.test(location.hostname);
 const spEmbed = u => { const m = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/.exec(u || ''); return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0` : null; };
 let spSrc = null;
+const spLink = u => { const m = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/.exec(u || ''); return m ? `https://open.spotify.com/${m[1]}/${m[2]}` : (u || ''); };
+const setSp = v => { S.sp = spLink(String(v || '').trim()); save(); syncSp(); syncDock(); };
 /* One Spotify player for workout and meditation. It is created once and never removed while the link stays the
    same, so music keeps playing from screen to screen; "hide" only moves it out of sight. */
 function syncDock() {
   const src = canEmbed && role !== 'guest' ? spEmbed(S.sp) : null, dock = $('spDock');
-  if (src !== spSrc) { spSrc = src; clear(dock); if (src) { const f = document.createElement('iframe'); f.src = src; f.width = '100%'; f.height = '152'; f.style.border = '0'; f.style.display = 'block'; f.title = 'Spotify player'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'; dock.appendChild(f); } }
+  if (src !== spSrc) {
+    spSrc = src; clear(dock);
+    if (src) {
+      const box = document.createElement('div'); box.className = 'spIn'; dock.appendChild(box);
+      const f = document.createElement('iframe'); f.src = src; f.width = '100%'; f.height = '152'; f.style.border = '0'; f.style.display = 'block'; f.title = 'Spotify player'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'; box.appendChild(f);
+      // Spotify plays full songs in this player only when the browser lets it see your Spotify login; iPhone/iPad
+      // browsers block that and Spotify falls back to previews. The app link plays full songs with your subscription.
+      const bar = document.createElement('div'); bar.className = 'spBar';
+      bar.innerHTML = '<a target="_blank" rel="noopener">Play in the Spotify app</a><span>Only short previews here? The Spotify app plays full songs and keeps playing while you use FabiFlow.</span>';
+      bar.firstChild.href = spLink(S.sp); box.appendChild(bar);
+    }
+  }
   dock.hidden = !src;
   const here = screen === 'player' || screen === 'medpick' || screen === 'med' || screen === 'done';
   const vis = !!src && here && S.spOn !== false;
   dock.classList.toggle('away', !vis);
-  const f = dock.firstChild; if (f) f.height = screen === 'player' ? '80' : '152';
+  const f = dock.querySelector('iframe'); if (f) f.height = screen === 'player' ? '80' : '152';
   document.body.classList.toggle('dockon', vis && screen === 'player');
   for (const b of [$('spBtn'), $('mSp')]) { b.hidden = !src; b.setAttribute('aria-pressed', String(S.spOn !== false)); }
   $('spBtn').setAttribute('aria-label', S.spOn !== false ? 'Hide music player' : 'Show music player');
@@ -1200,8 +1227,8 @@ for (const b of document.querySelectorAll('.mdur')) b.addEventListener('click', 
 $('tones').addEventListener('change', e => { S.tones = e.target.checked; save(); if (!S.tones) stopCues(); });
 $('vol').addEventListener('input', e => { S.vol = +e.target.value; save(); });
 $('vol').addEventListener('change', () => { if (S.tones) breathCue(true, 4); });
-$('spUrl').addEventListener('input', e => { S.sp = e.target.value.trim(); save(); syncSp(); syncDock(); });
-if (canEmbed) $('spNote').textContent = 'Paste a Spotify playlist, album or track link once: it is saved, and the player appears in the corner during the workout and meditation; press play there whenever you like. Full tracks need you to be signed in to Spotify in this browser, otherwise Spotify plays short previews. Turn the breathing sound off if you only want Spotify.';
+$('spUrl').addEventListener('input', e => setSp(e.target.value));
+if (canEmbed) $('spNote').textContent = 'Paste a Spotify playlist, album or track link once: it is saved, and the Spotify player appears during the workout and meditation (on a phone, scroll down to it); press play there whenever you like. Full tracks need you to be signed in to Spotify in this browser, otherwise Spotify plays short previews. Turn the breathing sound off if you only want Spotify.';
 function startMed(total, left, t, paused) {
   M.total = total; M.left = left; M.t = t || 0; M.paused = !!paused; M.ph = null; M.recorded = false;
   medView.setEx(MEDPOSE); medView.floor.setAttribute('display', 'none'); medView.line.setAttribute('display', 'none'); $('mPause').textContent = M.paused ? 'Resume' : 'Pause'; show('med'); wake();
@@ -1491,7 +1518,7 @@ function removeClip(x) {
   fetch('/api/media?ex=' + encodeURIComponent(x), { method: 'DELETE', credentials: 'same-origin' }).catch(() => { });
 }
 $('cGap').addEventListener('input', e => { const v = num(e.target.value); S.gap = v == null ? 5 : Math.min(600, v); save(); refreshCust(); });
-$('cSp').addEventListener('input', e => { S.sp = e.target.value.trim(); save(); syncDock(); });
+$('cSp').addEventListener('input', e => setSp(e.target.value));
 $('cTrans').addEventListener('input', e => { const v = num(e.target.value); S.trans = v == null ? 3 : Math.min(60, v); save(); refreshCust(); });
 $('cSound').addEventListener('change', e => { S.sound = e.target.checked; save(); syncSound(); });
 $('cReset').addEventListener('click', () => {
