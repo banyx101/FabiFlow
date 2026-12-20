@@ -24,6 +24,8 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;str
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .scene{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none}
 .scene svg{display:block;width:100%;height:100%}
+.scene img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.scene .shade{position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(75% 75% at 50% 55%,rgba(0,0,0,0) 55%,rgba(0,0,0,.4) 100%)}
 .scene .fog{animation:fogA 80s ease-in-out infinite alternate}
 .scene .fog2{animation:fogB 110s ease-in-out infinite alternate}
 .scene .tw{animation:tw 3.6s ease-in-out infinite alternate}
@@ -361,6 +363,7 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 .cl .clipc button{min-width:0;flex:1;padding:0 8px;font-size:13px;white-space:nowrap}
 .cl .clipc button.on{background:rgba(53,184,168,.25);border-color:var(--teal)}
 .cl .clipc button.x{flex:0 0 36px;padding:0}
+.bgpick{display:grid;gap:4px;font-size:14px;color:var(--mute)}#bgBtns{display:flex;flex-wrap:wrap;gap:8px}#bgBtns button.on{background:rgba(53,184,168,.25);border-color:var(--teal)}
 .cg .wide{flex:1 1 22em}.cg .wide input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 10px;font-size:16px;color:var(--ink)}
 #cMsg:empty{display:none}
 @media (max-width:640px){.cl li,.colh{grid-template-columns:36px minmax(0,1fr) 4.4em 4.4em 6.4em 40px 40px}.cl .num,.colh span:nth-child(2){display:none}}
@@ -375,6 +378,7 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 <label>Rest between stages (s)<input type="number" id="cGap" min="0" max="600" step="1" value="5"></label>
 <label class="chk"><input type="checkbox" id="cSound" checked> Countdown beeps</label>
 <button id="cReset">Reset everything to defaults</button>
+<div class="bgpick"><span>Background pictures</span><span id="bgBtns"></span></div>
 <label class="wide">Spotify playlist for workout and meditation<input type="url" id="cSp" placeholder="Paste a Spotify playlist, album or track link"></label>
 </div>
 <p class="fine">Leave a time box empty to use the automatic value shown in grey, which comes from the workout length. Untick a move to skip it. Use the arrows to change the order of moves and stages. “Rest between stages” is the recovery time after the last move of a stage, before the next stage starts. “Add clip” lets you show your own GIF or short MP4 (up to 4 MB) for a move instead of the animated figure. Your choices are saved and come back next time, on every device you unlock with your PIN.</p>
@@ -718,7 +722,15 @@ function sceneSVG(m, k) {
 <rect width="1600" height="900" fill="url(#${id('v')})"/></svg>`;
 }
 let sceneMode = null;
-function renderScenes(m) { if (m === sceneMode) return; sceneMode = m; for (const d of document.querySelectorAll('.scene')) d.innerHTML = sceneSVG(m, 'sc' + d.dataset.scene + m[0]); }
+function renderScenes(m) {
+  const pic = typeof mediaMap === 'function' ? mediaMap()['bg-' + m] : null, key = m + (pic ? ':' + pic.v : '');
+  if (key === sceneMode) return; sceneMode = key;
+  const draw = () => { for (const d of document.querySelectorAll('.scene')) d.innerHTML = sceneSVG(m, 'sc' + d.dataset.scene + m[0]); };
+  const c = pic ? clipUrl('bg-' + m) : null;
+  if (!c) { draw(); return; }
+  const put = url => { if (sceneMode !== key) return; if (!url) { draw(); return; } for (const d of document.querySelectorAll('.scene')) d.innerHTML = '<img alt="" src="' + url + '"><div class="shade"></div>'; };
+  if (c.url) put(c.url); else { draw(); c.p.then(put); }
+}
 const vbNum = s => s.split(/\s+/).map(Number);
 class View {
   constructor(svg) {
@@ -786,7 +798,7 @@ function load(raw) {
   try { o = raw || JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { o = null; }
   if (o && typeof o === 'object') {
     for (const k of ['trans', 'gap', 'sound', 'tones', 'vol', 'med', 'sp', 'spOn', 'updated']) if (o[k] !== undefined && o[k] !== null) s[k] = o[k];
-    if (o.media && typeof o.media === 'object') for (const x in o.media) if (BYID[x] && o.media[x] && o.media[x].t) s.media[x] = { t: String(o.media[x].t), v: +o.media[x].v || 1 };
+    if (o.media && typeof o.media === 'object') for (const x in o.media) if ((BYID[x] || /^bg-(morning|evening)$/.test(x)) && o.media[x] && o.media[x].t) s.media[x] = { t: String(o.media[x].t), v: +o.media[x].v || 1 };
     if (o.modes) { s.modes.morning = fixMode('morning', o.modes.morning); s.modes.evening = fixMode('evening', o.modes.evening); }
     else if (o.st) s.modes.morning = fixMode('morning', { dur: o.dur, custom: o.custom, order: o.order, st: o.st });
   }
@@ -803,7 +815,7 @@ function pullSettings() {
   return api('/api/settings').then(r => {
     if (r.status !== 200) { locked(r); return; }
     const d = r.data;
-    if (d && d.settings && d.updated > (S.updated || 0)) { S = load(d.settings); S.updated = d.updated; store(); syncSound(); syncDock(); if (screen === 'home') renderHome(); }
+    if (d && d.settings && d.updated > (S.updated || 0)) { S = load(d.settings); S.updated = d.updated; store(); syncSound(); syncDock(); renderScenes(mode); if (screen === 'home') renderHome(); }
     else if (!(d && d.settings) || (S.updated || 0) > d.updated) { if (!S.updated) { S.updated = 1; store(); } pushSettings(); }
   });
 }
@@ -1054,7 +1066,7 @@ function showClip(ex) {
   const c = clipUrl(ex.id), img = $('clipImg'), vid = $('clipVid'), m = mediaMap()[ex.id];
   clipShown = ex.id;
   const off = () => { $('pfig').classList.remove('clip'); img.hidden = true; vid.hidden = true; try { vid.pause(); } catch (e) { } };
-  if (!c) { off(); return; }
+  if (!c || clipBad[ex.id]) { off(); return; }
   const put = url => {
     if (clipShown !== ex.id || !url) { if (clipShown === ex.id) off(); return; }
     const isVid = /^video\//.test(m.t);
@@ -1063,6 +1075,19 @@ function showClip(ex) {
     else { vid.hidden = true; try { vid.pause(); } catch (e) { } if (img.getAttribute('src') !== url) img.src = url; img.hidden = false; }
   };
   if (c.url) put(c.url); else { off(); c.p.then(put); }
+}
+const clipBad = {};
+(function () {
+  const v = $('clipVid'); v.muted = true; v.defaultMuted = true; v.setAttribute('webkit-playsinline', ''); v.preload = 'auto';
+  v.addEventListener('ended', () => { try { v.currentTime = 0; } catch (e) { } syncClipPlay(); });
+  v.addEventListener('error', () => { if (clipShown) { clipBad[clipShown] = 1; showClip(BYID[clipShown]); } });
+})();
+let clipKick = 0;
+// Some browsers (TVs, Safari) ignore "loop" for some files or stall: restart the clip whenever it stops during a move.
+function clipWatch() {
+  const v = $('clipVid'); if (v.hidden || P.paused || screen !== 'player') return;
+  const now = performance.now(); if (now - clipKick < 700) return;
+  if (v.ended || v.paused || (v.duration && v.currentTime >= v.duration - .05)) { clipKick = now; if (v.ended || v.currentTime >= v.duration - .05) try { v.currentTime = 0; } catch (e) { } syncClipPlay(); }
 }
 function syncClipPlay() { const v = $('clipVid'); if (v.hidden) return; try { if (P.paused || screen !== 'player') v.pause(); else { const r = v.play(); if (r && r.catch) r.catch(() => { }); } } catch (e) { } }
 function startPractice() {
@@ -1306,7 +1331,7 @@ $('invShare').addEventListener('click', () => { navigator.share({ title: 'Practi
 
 function roomState() {
   if (screen === 'player') return { scr: 'player', mode, media: S.media, pid: P.pid, plan: P.plan.map(s => [s.ex.id, s.st, s.w, s.r, s.i, s.n]), i: P.i, phase: P.phase, left: +P.left.toFixed(2), dur: P.dur, paused: P.paused || !$('exitDlg').hidden };
-  if (screen === 'med') return { scr: 'med', mode, total: M.total, left: +M.left.toFixed(2), t: +M.t.toFixed(2), paused: M.paused };
+  if (screen === 'med') return { scr: 'med', mode, media: S.media, total: M.total, left: +M.left.toFixed(2), t: +M.t.toFixed(2), paused: M.paused };
   if (screen === 'medpick') return { scr: 'medpick', mode };
   if (screen === 'done') return { scr: 'done', mode, title: $('doneT').textContent, msg: $('doneMsg').textContent };
   return { scr: 'idle', mode };
@@ -1351,9 +1376,9 @@ function guestPoll() {
 }
 function applyState(st, sat) {
   const el = Math.max(0, (Date.now() + srvOff - sat) / 1000);
-  if (st.mode && st.mode !== mode && MODES[st.mode]) setTheme(st.mode);
+  if (st.media && typeof st.media === 'object') GS.media = st.media;
+  if (st.mode && MODES[st.mode] && (st.mode !== mode || role === 'guest')) setTheme(st.mode);
   if (st.scr === 'player' && Array.isArray(st.plan)) {
-    GS.media = st.media && typeof st.media === 'object' ? st.media : {};
     if (P.pid !== st.pid) {
       P.plan = st.plan.map(a => ({ ex: BYID[a[0]], st: a[1], w: a[2], r: a[3], i: a[4], n: a[5] })).filter(s => s.ex && STG[s.st]);
       P.pid = st.pid; buildProg();
@@ -1384,6 +1409,7 @@ function renderCust() {
   $('cTitle').textContent = `Customize ${MODES[mode].name.toLowerCase()} practice`;
   $('cDur').innerHTML = MODES[mode].durs.map(([m]) => `<option value="${m}">${m} minutes</option>`).join('') + '<option value="custom">Custom</option>';
   $('cDur').value = MS().custom ? 'custom' : String(MS().dur); $('cMin').value = MS().custom || MODES[mode].def; $('cMinL').hidden = !MS().custom;
+  renderBgBtns();
   $('cTrans').value = S.trans; $('cGap').value = S.gap; $('cSound').checked = S.sound; $('cSp').value = S.sp || ''; custMsg('');
   $('cList').innerHTML = MS().order.map((id, si) => {
     const st = MS().st[id];
@@ -1423,7 +1449,7 @@ $('cList').addEventListener('input', e => {
 $('cList').addEventListener('click', e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const act = b.dataset.act, li = b.closest('li'), sec = b.closest('.cs'), id = sec.dataset.st, ord = MS().order;
-  if (act === 'clip') { clipFor = li.dataset.ex; $('clipFile').value = ''; $('clipFile').click(); return; }
+  if (act === 'clip') { clipFor = li.dataset.ex; $('clipFile').accept = 'image/gif,video/mp4,video/webm,.gif,.mp4,.m4v,.webm'; $('clipFile').value = ''; $('clipFile').click(); return; }
   if (act === 'unclip') { removeClip(li.dataset.ex); return; }
   let focus;
   if (act === 'stUp' || act === 'stDn') { const i = ord.indexOf(id), j = act === 'stUp' ? i - 1 : i + 1; if (j < 0 || j >= ord.length) return; [ord[i], ord[j]] = [ord[j], ord[i]]; focus = `.cs[data-st="${id}"] button[data-act="${act}"]`; }
@@ -1434,22 +1460,34 @@ $('cList').addEventListener('click', e => {
 $('cDur').addEventListener('change', e => { const v = e.target.value; if (v === 'custom') { MS().custom = num($('cMin').value) || MODES[mode].def; } else { MS().dur = +v; MS().custom = null; } $('cMinL').hidden = !MS().custom; save(); refreshCust(); });
 $('cMin').addEventListener('input', e => { const v = num(e.target.value); if (v && v >= 5) { MS().custom = Math.min(180, v); save(); refreshCust(); } });
 let clipFor = null;
+const mediaName = x => (x === 'bg-morning' ? 'the morning background' : x === 'bg-evening' ? 'the evening background' : BYID[x].name);
+function renderBgBtns() {
+  const dis = role !== 'owner' ? ' disabled' : '';
+  $('bgBtns').innerHTML = ['morning', 'evening'].map(m => { const k = 'bg-' + m, has = !!S.media[k], nm = MODES[m].name; return has ? `<button data-bg="${k}" class="on"${dis}>${nm} picture</button><button data-bgx="${k}" aria-label="Remove the ${m} picture and use the drawn scene"${dis}>✕</button>` : `<button data-bg="${k}"${dis}>Add ${m} picture</button>`; }).join('');
+}
+$('bgBtns').addEventListener('click', e => {
+  const a = e.target.closest('button[data-bg]'), b = e.target.closest('button[data-bgx]');
+  if (a) { clipFor = a.dataset.bg; $('clipFile').accept = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp'; $('clipFile').value = ''; $('clipFile').click(); }
+  else if (b) removeClip(b.dataset.bgx);
+});
+function mediaChanged(x) { if (/^bg-/.test(x)) { sceneMode = null; renderScenes(mode); } }
 function custMsg(t) { $('cMsg').textContent = t || ''; }
 $('clipFile').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0], x = clipFor; if (!f || !x) return;
-  const type = f.type || (/\.gif$/i.test(f.name) ? 'image/gif' : /\.webm$/i.test(f.name) ? 'video/webm' : 'video/mp4');
-  if (!/^(image\/gif|video\/mp4|video\/webm)$/.test(type)) { custMsg('Please choose a GIF, MP4 or WebM file.'); return; }
+  const bg = /^bg-/.test(x), ext = (/\.([a-z0-9]+)$/i.exec(f.name) || [])[1] || '';
+  const type = f.type || ({ gif: 'image/gif', webm: 'video/webm', mp4: 'video/mp4', m4v: 'video/mp4', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' })[ext.toLowerCase()] || '';
+  if (bg ? !/^image\/(jpeg|png|webp)$/.test(type) : !/^(image\/gif|video\/mp4|video\/webm)$/.test(type)) { custMsg(bg ? 'Please choose a JPEG, PNG or WebP picture.' : 'Please choose a GIF, MP4 or WebM file. Phone videos (.mov) need converting to MP4 first.'); return; }
   if (f.size > 4 * 1024 * 1024) { custMsg('That file is ' + (f.size / 1048576).toFixed(1) + ' MB. Clips can be up to 4 MB: shorten or compress it and try again.'); return; }
   custMsg('Uploading ' + f.name + '…');
   fetch('/api/media?ex=' + encodeURIComponent(x), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': type }, body: f })
     .then(r => r.json().catch(() => ({})).then(j => ({ ok: r.ok, status: r.status, j })))
     .then(r => {
       if (!r.ok) { if (!locked({ status: r.status })) custMsg(r.j.error || 'The upload did not work. Try again.'); return; }
-      S.media[x] = { t: type, v: Date.now() }; save(); renderCust(); custMsg('Clip saved for ' + BYID[x].name + '. It plays instead of the animated figure.');
+      S.media[x] = { t: type, v: Date.now() }; save(); renderCust(); mediaChanged(x); custMsg(bg ? 'Saved as ' + mediaName(x) + '.' : 'Clip saved for ' + BYID[x].name + '. It plays instead of the animated figure.');
     }, () => custMsg('The upload did not work. Check the connection and try again.'));
 });
 function removeClip(x) {
-  delete S.media[x]; save(); renderCust(); custMsg(BYID[x].name + ' uses the animated figure again.');
+  delete S.media[x]; save(); renderCust(); mediaChanged(x); custMsg(/^bg-/.test(x) ? 'Back to the drawn scene for ' + mediaName(x).replace('the ', '') + '.' : BYID[x].name + ' uses the animated figure again.');
   fetch('/api/media?ex=' + encodeURIComponent(x), { method: 'DELETE', credentials: 'same-origin' }).catch(() => { });
 }
 $('cGap').addEventListener('input', e => { const v = num(e.target.value); S.gap = v == null ? 5 : Math.min(600, v); save(); refreshCust(); });
@@ -1457,9 +1495,9 @@ $('cSp').addEventListener('input', e => { S.sp = e.target.value.trim(); save(); 
 $('cTrans').addEventListener('input', e => { const v = num(e.target.value); S.trans = v == null ? 3 : Math.min(60, v); save(); refreshCust(); });
 $('cSound').addEventListener('change', e => { S.sound = e.target.checked; save(); syncSound(); });
 $('cReset').addEventListener('click', () => {
-  if (!confirm('Reset everything to the defaults?\n\nMorning and evening go back to the original order and timings, every move is switched on again, rests go back to 3 s between moves and 5 s between stages, and your clips are removed. Your Spotify link and your progress stay.')) return;
+  if (!confirm('Reset everything to the defaults?\n\nMorning and evening go back to the original order and timings, every move is switched on again, rests go back to 3 s between moves and 5 s between stages, and your clips and background pictures are removed. Your Spotify link and your progress stay.')) return;
   const keep = { sp: S.sp, spOn: S.spOn, vol: S.vol, tones: S.tones, med: S.med }, gone = Object.keys(S.media);
-  S = Object.assign(defaults(), keep); save(); syncSound(); syncDock(); renderCust(); custMsg('Everything is back to the defaults.');
+  S = Object.assign(defaults(), keep); save(); syncSound(); syncDock(); renderCust(); sceneMode = null; renderScenes(mode); custMsg('Everything is back to the defaults.');
   for (const x of gone) fetch('/api/media?ex=' + encodeURIComponent(x), { method: 'DELETE', credentials: 'same-origin' }).catch(() => { });
 });
 $('custBtn').addEventListener('click', () => { renderCust(); show('cust'); $('cDone').focus(); });
@@ -1509,7 +1547,7 @@ function loop(now) {
   try {
     if (screen === 'home') { heroT += dt; if (heroT > 5) { heroT = 0; heroI++; setHero(); } hero.draw(T); }
     else if (screen === 'player') {
-      stage.draw(T);
+      stage.draw(T); clipWatch();
       const ex = shownEx();
       if (ex && ex.breath && P.phase === 'work') {
         const u = ((T / ex.p) % 1 + 1) % 1, inh = u < .5, txt = inh ? 'Breathe in' : 'Breathe out';
@@ -1535,7 +1573,7 @@ else api('/api/me').then(r => {
     role = r.data.role;
     if (role === 'guest') { enterGuest(); return; }
     syncPR().then(() => { if (screen === 'home') renderHome(); });
-    pullSettings(); syncDock();
+    pullSettings(); syncDock(); sceneMode = null; renderScenes(mode);
     loadRoom();
     renderHome();
   } else if (!locked(r)) { if (devHost) renderHome(); else showMoved(); }
