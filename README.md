@@ -5,10 +5,11 @@ A full-screen guided player for the Flow60 daily practice, for a laptop or TV.
 - **Morning** (20, 30 or 60 minutes): tap massage, face and pressure points, standing and organ massage, strength, stretching, then a 10, 20 or 30 minute meditation.
 - **Evening** (15, 20 or 25 minutes): the same 12 stretches, belly breathing lying down, and a lying meditation.
 - The clock suggests morning or evening; you can switch.
-- Animated cards move on by themselves; reorder moves and set work and rest times in Customize.
+- Animated cards move on by themselves, in front of a foggy sunrise in the morning and a moonlit sky in the evening.
+- Customize: reorder moves, set work and rest times and a recovery pause between stages (5 s by default), or show your own GIF or short MP4 for a move. Your choices are saved for every device; one button resets everything.
 - Progress: a calendar of your sessions, streaks and awards, and an optional gentle reminder when you missed days.
 - Practise with a friend: send a link and a PIN, and their screen follows your practice.
-- Meditation has a soft breathing sound (no music) and works next to Spotify.
+- Meditation has a soft breathing sound (no music). Paste a Spotify playlist once and its player sits in the corner during workout and meditation.
 - The app is behind a 4-digit PIN on Vercel and saves progress on the server.
 - A printable A3 sheet of every move is included: `FabiFlow-printout-A3.pdf` (also a button on the start screen).
 

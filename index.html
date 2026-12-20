@@ -22,6 +22,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .screen[hidden],[hidden]{display:none!important}
 svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.scene{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none}
+.scene svg{display:block;width:100%;height:100%}
+.scene .fog{animation:fogA 80s ease-in-out infinite alternate}
+.scene .fog2{animation:fogB 110s ease-in-out infinite alternate}
+.scene .tw{animation:tw 3.6s ease-in-out infinite alternate}
+.scene .tw2{animation:tw 5.2s ease-in-out infinite alternate-reverse}
+@keyframes fogA{from{transform:translateX(-70px)}to{transform:translateX(70px)}}
+@keyframes fogB{from{transform:translateX(60px)}to{transform:translateX(-90px)}}
+@keyframes tw{from{opacity:.3}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -58,8 +67,8 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;str
 .btnlink{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
 .btnlink svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .fine{margin:0;font-size:13px;color:var(--mute)}
-.homeR{position:sticky;top:0;height:100vh;height:100dvh;background:radial-gradient(120% 90% at 50% 30%,var(--g1) 0%,var(--deep) 70%);display:flex;align-items:center;justify-content:center;overflow:hidden}
-#hero{width:100%;height:100%;max-height:100vh;max-height:100dvh}
+.homeR{position:sticky;top:0;height:100vh;height:100dvh;background:var(--deep);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#hero{position:relative;width:100%;height:100%;max-height:100vh;max-height:100dvh}
 .heroTag{position:absolute;left:24px;bottom:22px;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:999px;font-size:14px;color:var(--ink)}
 .streak{margin:-8px 0 0;color:var(--mute);font-size:15px}.streak b{color:var(--acc);font:700 20px 'Space Grotesk',sans-serif}
 .remind{background:var(--card);border:1px solid var(--acc);border-radius:18px;padding:16px 18px;display:grid;gap:12px}
@@ -94,7 +103,7 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 <div class="tools"><button id="statsBtn">Progress and awards</button><button id="inviteBtn" hidden>Practise with a friend</button><button id="lockBtn" hidden>Lock</button></div>
 <p class="fine" id="custNote"></p>
 </div>
-<div class="homeR"><svg id="hero" viewBox="5 12 190 186" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated figure demonstrating moves"></svg><span class="heroTag" id="heroTag"></span></div>
+<div class="homeR"><div class="scene" data-scene="hero"></div><svg id="hero" viewBox="5 12 190 186" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated figure demonstrating moves"></svg><span class="heroTag" id="heroTag"></span></div>
 </section>
 
 <style>
@@ -105,7 +114,9 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 .sp{flex:1}
 #pTotal{font-variant-numeric:tabular-nums;color:var(--mute);font-size:clamp(14px,1.2vw,20px)}
 .pmain{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(12px,2vw,32px);padding:0 clamp(16px,3vw,40px);min-height:0}
-.pfig{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(110% 90% at 50% 25%,var(--g1) 0%,var(--g2) 75%);min-height:0}
+.pfig{position:relative;border-radius:28px;overflow:hidden;background:var(--g2);min-height:0}
+#clipImg,#clipVid{position:absolute;top:4%;left:4%;width:92%;height:92%;object-fit:contain;border-radius:18px}
+.pfig.clip #stage{visibility:hidden}
 #stage{position:absolute;top:0;left:0;width:100%;height:100%}
 .pfig.rest{filter:saturate(.6) brightness(.8)}
 #upTag{position:absolute;left:20px;top:18px;background:var(--acc);color:#2A1606;font-weight:700;padding:6px 14px;border-radius:999px;font-size:clamp(13px,1.1vw,18px)}
@@ -141,7 +152,7 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 <section id="player" class="screen" hidden>
 <header class="ptop"><span class="pill" id="pStage">Tap massage</span><span id="pCount"></span><span id="pFriend" hidden></span><span class="sp"></span><span id="pTotal"></span></header>
 <div class="pmain">
-<div class="pfig" id="pfig"><svg id="stage" viewBox="5 12 190 186" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated demonstration"></svg><span id="upTag" hidden>Up next</span></div>
+<div class="pfig" id="pfig"><div class="scene" data-scene="stage"></div><svg id="stage" viewBox="5 12 190 186" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated demonstration"></svg><img id="clipImg" alt="" hidden><video id="clipVid" muted loop playsinline hidden></video><span id="upTag" hidden>Up next</span></div>
 <div class="pinfo">
 <p class="phase" id="pPhase">Get ready</p>
 <h2 id="pName" aria-live="polite">Hops</h2>
@@ -156,6 +167,7 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 <button id="playBtn" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" id="playIc"><path d="M8 5h3v14H8zM14 5h3v14h-3z"/></svg></button>
 <button id="nextBtn" aria-label="Next move"><svg class="ic" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
 <button id="soundBtn" aria-label="Countdown beeps on" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+<button id="spBtn" aria-label="Show music player" aria-pressed="false" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
 <button id="fsBtn" aria-label="Full screen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <button id="exitBtn" aria-label="End practice"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </nav>
@@ -163,6 +175,9 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 </section>
 
 <style>
+#med{position:relative;overflow:hidden;background:var(--deep)!important}
+#med>*:not(.scene){position:relative}
+#med .scene{opacity:.55}
 #medpick,#med{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px 20px;text-align:center;background:radial-gradient(90% 80% at 50% 20%,var(--g1),var(--deep))}
 #medpick h2{font-size:clamp(34px,4.4vw,64px)}
 #medpick>p{margin:0;color:var(--mute);max-width:36em;font-size:clamp(16px,1.3vw,20px)}
@@ -186,6 +201,12 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 #medFig{position:relative;width:72%;height:72%}
 #bText{font:600 clamp(24px,3vw,44px)/1.1 'Space Grotesk',sans-serif;margin:0}
 #spDock{position:fixed;right:16px;bottom:16px;width:min(400px,calc(100vw - 32px));z-index:6;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#121212}
+#spDock.away{left:-9999px;right:auto;visibility:hidden}
+body.dockon #prog,body.dockon .ctrls{margin-right:420px}
+body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
+@media (min-width:1400px){body.dockon .ctrls{justify-content:center;margin-left:420px}}
+@media (min-width:861px) and (max-width:1100px){body.dockon .ctrls{gap:8px;margin-right:404px;padding-left:16px;padding-right:8px}body.dockon .ctrls button{min-width:58px;padding:0 12px}body.dockon #playBtn{min-width:80px}}
+@media (max-width:860px){body.dockon #prog,body.dockon .ctrls{margin-right:0;margin-left:0}body.dockon .ctrls{justify-content:center}body.dockon #player{padding-bottom:100px}}
 #mLeft{font:700 clamp(36px,4.6vw,72px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;margin:0}
 </style>
 <section id="medpick" class="screen" hidden>
@@ -206,10 +227,11 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 </section>
 
 <section id="med" class="screen" hidden>
+<div class="scene" data-scene="med"></div>
 <p id="bText">Breathe in</p>
 <div id="breath"><div id="bCircle"></div><svg id="medFig" viewBox="20 70 160 128" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Seated meditation figure"></svg></div>
 <p id="mLeft">10:00</p>
-<div class="mact"><button id="mPause">Pause</button><button id="mEnd">End meditation</button></div>
+<div class="mact"><button id="mPause">Pause</button><button id="mSp" hidden>Show music</button><button id="mEnd">End meditation</button></div>
 </section>
 
 <style>
@@ -327,15 +349,21 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 .srow{display:flex;flex-wrap:wrap;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
 .srow input{width:8em}
 .cl{list-style:none;margin:0;padding:6px 10px 10px}
-.cl li{display:grid;grid-template-columns:44px 2.4em minmax(0,1fr) 5.2em 5.2em 44px 44px;gap:8px;align-items:center;padding:6px 8px;border-radius:12px}
+.cl li{display:grid;grid-template-columns:44px 2.4em minmax(0,1fr) 5.2em 5.2em 8.6em 44px 44px;gap:8px;align-items:center;padding:6px 8px;border-radius:12px}
 .cl li:nth-child(odd){background:rgba(255,255,255,.03)}
 .cl li.off .nm,.cl li.off .num{opacity:.4;text-decoration:line-through}
 .cl input[type=checkbox]{width:22px;height:22px;justify-self:center;accent-color:var(--acc)}
 .cl .num{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
 .cl input[type=number]{width:100%}
-.colh{display:grid;grid-template-columns:44px 2.4em minmax(0,1fr) 5.2em 5.2em 44px 44px;gap:8px;padding:8px 18px 0;font-size:12px;color:var(--mute)}
+.colh{display:grid;grid-template-columns:44px 2.4em minmax(0,1fr) 5.2em 5.2em 8.6em 44px 44px;gap:8px;padding:8px 18px 0;font-size:12px;color:var(--mute)}
 .colh span:nth-child(4),.colh span:nth-child(5){text-align:center}
-@media (max-width:640px){.cl li,.colh{grid-template-columns:36px minmax(0,1fr) 4.4em 4.4em 40px 40px}.cl .num,.colh span:nth-child(2){display:none}}
+.cl .clipc{display:flex;gap:4px}
+.cl .clipc button{min-width:0;flex:1;padding:0 8px;font-size:13px;white-space:nowrap}
+.cl .clipc button.on{background:rgba(53,184,168,.25);border-color:var(--teal)}
+.cl .clipc button.x{flex:0 0 36px;padding:0}
+.cg .wide{flex:1 1 22em}.cg .wide input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 10px;font-size:16px;color:var(--ink)}
+#cMsg:empty{display:none}
+@media (max-width:640px){.cl li,.colh{grid-template-columns:36px minmax(0,1fr) 4.4em 4.4em 6.4em 40px 40px}.cl .num,.colh span:nth-child(2){display:none}}
 </style>
 <section id="cust" class="screen" hidden>
 <div class="chead"><h2 id="cTitle">Customize</h2><span>Workout total <span id="cTotal">60:00</span></span><span class="sp"></span><button id="cDone" class="primary">Done</button></div>
@@ -344,10 +372,14 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 <label>Workout length<select id="cDur"></select></label>
 <label id="cMinL">Custom minutes<input type="number" id="cMin" min="5" max="180" step="1" value="45"></label>
 <label>Default rest between moves (s)<input type="number" id="cTrans" min="0" max="60" step="1" value="3"></label>
+<label>Rest between stages (s)<input type="number" id="cGap" min="0" max="600" step="1" value="5"></label>
 <label class="chk"><input type="checkbox" id="cSound" checked> Countdown beeps</label>
-<button id="cReset">Reset all to defaults</button>
+<button id="cReset">Reset everything to defaults</button>
+<label class="wide">Spotify playlist for workout and meditation<input type="url" id="cSp" placeholder="Paste a Spotify playlist, album or track link"></label>
 </div>
-<p class="fine">Leave a time box empty to use the automatic value shown in grey, which comes from the workout length. Untick a move to skip it. Use the arrows to change the order of moves and stages.</p>
+<p class="fine">Leave a time box empty to use the automatic value shown in grey, which comes from the workout length. Untick a move to skip it. Use the arrows to change the order of moves and stages. “Rest between stages” is the recovery time after the last move of a stage, before the next stage starts. “Add clip” lets you show your own GIF or short MP4 (up to 4 MB) for a move instead of the animated figure. Your choices are saved and come back next time, on every device you unlock with your PIN.</p>
+<p class="fine" id="cMsg" role="status"></p>
+<input type="file" id="clipFile" accept="image/gif,video/mp4,video/webm,.gif,.mp4,.m4v,.webm" hidden>
 <div id="cList"></div>
 </div>
 </section>
@@ -637,7 +669,56 @@ class Fig {
     this.shadow.setAttribute('opacity', (.22 * Math.max(.25, 1 - lift / 30)).toFixed(2));
   }
 }
-const THEME = { morning: { floor: '#0A3035', line: '#2B7178', mat: '#145A61', matF: '#2E8C84' }, evening: { floor: '#0E1230', line: '#3A4590', mat: '#232A63', matF: '#4A54A8' } };
+const THEME = { morning: { floor: '#1A2620', line: '#C9B98A', mat: '#145A61', matF: '#2E8C84' }, evening: { floor: '#0A1410', line: '#6F7DB8', mat: '#232A63', matF: '#4A54A8' } };
+/* Backdrops behind the figure: a calm foggy sunrise in the morning, moon and stars in the evening.
+   Pure SVG gradients (no filters), so old TV browsers draw them cheaply; only the fog drifts and the stars twinkle. */
+function sceneSVG(m, k) {
+  const id = s => k + s;
+  if (m === 'evening') {
+    let st = '', seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 110; i++) {
+      const x = rnd() * 1600, y = rnd() * 560, r = .7 + rnd() * rnd() * 2.2, c = i % 3 ? '' : i % 2 ? ' class="tw"' : ' class="tw2"';
+      st += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(2)}"${c} style="animation-delay:-${(rnd() * 5).toFixed(1)}s" opacity="${(.45 + rnd() * .55).toFixed(2)}"/>`;
+    }
+    for (const [x, y] of [[300, 120], [620, 330], [1360, 380], [180, 420], [880, 90]]) st += `<circle cx="${x}" cy="${y}" r="9" opacity=".12"/><circle cx="${x}" cy="${y}" r="2.8"/>`;
+    return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+<linearGradient id="${id('s')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070D2E"/><stop offset=".45" stop-color="#1A2A6C"/><stop offset=".66" stop-color="#34418A"/><stop offset=".74" stop-color="#7A628E"/><stop offset=".79" stop-color="#C98270"/></linearGradient>
+<radialGradient id="${id('m')}" cx="1080" cy="210" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#DDE6FF" stop-opacity=".55"/><stop offset=".25" stop-color="#9FB2F0" stop-opacity=".22"/><stop offset="1" stop-color="#9FB2F0" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id('f')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22382E"/><stop offset=".4" stop-color="#132219"/><stop offset="1" stop-color="#070D0A"/></linearGradient>
+<radialGradient id="${id('g')}"><stop offset="0" stop-color="#AEB8E8" stop-opacity=".22"/><stop offset="1" stop-color="#AEB8E8" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id('v')}" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#${id('s')})"/>
+<g fill="#F4F6FF">${st}</g>
+<circle cx="1080" cy="210" r="300" fill="url(#${id('m')})"/>
+<circle cx="1080" cy="210" r="58" fill="#F2F4FA"/><g fill="#C7CDDD" opacity=".55"><circle cx="1062" cy="196" r="12"/><circle cx="1098" cy="228" r="9"/><circle cx="1090" cy="186" r="6"/><circle cx="1058" cy="236" r="7"/></g>
+<path d="M0 690C120 640 230 600 340 612C430 622 470 660 560 664C680 668 760 640 900 650C1040 660 1140 690 1260 672C1380 654 1500 630 1600 644V720H0Z" fill="#141733"/>
+<path d="M0 712C200 700 420 716 640 708C860 700 1100 716 1320 708C1440 704 1530 708 1600 712V900H0Z" fill="url(#${id('f')})"/>
+<g class="fog"><ellipse cx="450" cy="712" rx="700" ry="40" fill="url(#${id('g')})"/><ellipse cx="1300" cy="724" rx="560" ry="34" fill="url(#${id('g')})"/></g>
+<rect width="1600" height="900" fill="url(#${id('v')})"/></svg>`;
+  }
+  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+<linearGradient id="${id('s')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A7891"/><stop offset=".38" stop-color="#93B5B4"/><stop offset=".6" stop-color="#E4D3A6"/><stop offset=".72" stop-color="#F7C886"/><stop offset=".78" stop-color="#F3B074"/></linearGradient>
+<radialGradient id="${id('u')}" cx="1010" cy="640" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF9E3"/><stop offset=".07" stop-color="#FFE9AE" stop-opacity=".95"/><stop offset=".25" stop-color="#FAD08A" stop-opacity=".45"/><stop offset="1" stop-color="#F8C07A" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id('f')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A7A55"/><stop offset=".25" stop-color="#4E4C36"/><stop offset=".7" stop-color="#262B20"/><stop offset="1" stop-color="#151A14"/></linearGradient>
+<radialGradient id="${id('g')}"><stop offset="0" stop-color="#FFF3DF" stop-opacity=".6"/><stop offset="1" stop-color="#FFF3DF" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id('r')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE7B0" stop-opacity="0"/><stop offset=".5" stop-color="#FFE7B0" stop-opacity=".22"/><stop offset="1" stop-color="#FFE7B0" stop-opacity="0"/></linearGradient>
+<radialGradient id="${id('v')}" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#${id('s')})"/>
+<g fill="#FFF8EA" opacity=".38"><ellipse cx="620" cy="170" rx="560" ry="16" transform="rotate(-9 620 170)"/><ellipse cx="900" cy="250" rx="420" ry="10" transform="rotate(-7 900 250)"/><ellipse cx="300" cy="330" rx="300" ry="9" transform="rotate(-4 300 330)"/></g>
+<circle cx="1010" cy="640" r="520" fill="url(#${id('u')})"/>
+<path d="M0 650C160 630 300 600 450 606C600 612 700 640 860 646C960 650 1000 652 1040 652V700H0Z" fill="#7F8873" opacity=".7"/>
+<path d="M120 668C180 640 260 628 330 634C380 610 440 612 480 630C540 618 600 626 650 648C700 652 760 660 820 670V700H120Z" fill="#46503F" opacity=".85"/>
+<circle cx="1010" cy="640" r="30" fill="#FFFCEB"/>
+<path d="M1028 690C1040 640 1060 600 1100 590C1120 560 1150 550 1180 556C1200 528 1240 520 1270 532C1300 506 1340 500 1370 514C1400 498 1440 500 1470 516C1500 500 1550 506 1600 520V720H1028Z" fill="#26332B"/>
+<path d="M1010 640L0 760V800L1010 650Z" fill="url(#${id('r')})" opacity=".8"/>
+<path d="M0 694C300 684 600 690 900 688C1200 686 1400 692 1600 700V900H0Z" fill="url(#${id('f')})"/>
+<g class="fog"><ellipse cx="420" cy="686" rx="680" ry="52" fill="url(#${id('g')})"/><ellipse cx="1320" cy="706" rx="600" ry="46" fill="url(#${id('g')})"/></g>
+<g class="fog2"><ellipse cx="820" cy="744" rx="900" ry="60" fill="url(#${id('g')})" opacity=".75"/></g>
+<rect width="1600" height="900" fill="url(#${id('v')})"/></svg>`;
+}
+let sceneMode = null;
+function renderScenes(m) { if (m === sceneMode) return; sceneMode = m; for (const d of document.querySelectorAll('.scene')) d.innerHTML = sceneSVG(m, 'sc' + d.dataset.scene + m[0]); }
 const vbNum = s => s.split(/\s+/).map(Number);
 class View {
   constructor(svg) {
@@ -651,7 +732,7 @@ class View {
     this.ghost.g.setAttribute('display', 'none');
     this.T = 0; this.theme('morning');
   }
-  theme(m) { const t = THEME[m]; this.floor.setAttribute('fill', t.floor); this.line.setAttribute('stroke', t.line); this.mat.setAttribute('fill', t.mat); this.mat.setAttribute('stroke', t.line); this.matF.setAttribute('fill', t.matF); }
+  theme(m) { const t = THEME[m]; this.floor.setAttribute('fill', t.floor); this.floor.setAttribute('fill-opacity', .55); this.line.setAttribute('stroke', t.line); this.line.setAttribute('stroke-opacity', .35); this.mat.setAttribute('fill', t.mat); this.mat.setAttribute('stroke', t.line); this.matF.setAttribute('fill', t.matF); }
   setEx(ex) {
     if (this.ex === ex) return;
     this.ex = ex; prep(ex);
@@ -685,8 +766,8 @@ class View {
 
 /* ---------- settings ---------- */
 const KEY = 'flow60-practice-v1';
-const modeDefaults = m => ({ dur: MODES[m].def, custom: null, order: MODES[m].stages.slice(), st: Object.fromEntries(MODES[m].stages.map(id => [id, { order: EX.filter(e => e.st === id).map(e => e.id), off: {}, w: {}, r: {}, sw: null, sr: null }])) });
-const defaults = () => ({ trans: 3, sound: true, tones: true, vol: .5, med: 10, sp: '', modes: { morning: modeDefaults('morning'), evening: modeDefaults('evening') } });
+const modeDefaults = m => ({ dur: MODES[m].def, custom: null, order: MODES[m].stages.slice(), st: Object.fromEntries(MODES[m].stages.map(id => [id, { order: EX.filter(e => e.st === id).map(e => e.id), off: {}, w: {}, r: {}, sw: null, sr: null, g: null }])) });
+const defaults = () => ({ trans: 3, gap: 5, sound: true, tones: true, vol: .5, med: 10, sp: '', spOn: true, media: {}, updated: 0, modes: { morning: modeDefaults('morning'), evening: modeDefaults('evening') } });
 function fixMode(m, saved) {
   const d = modeDefaults(m), s = Object.assign(d, saved || {});
   s.order = (s.order || []).filter(id => MODES[m].stages.includes(id)); for (const id of MODES[m].stages) if (!s.order.includes(id)) s.order.push(id);
@@ -704,7 +785,8 @@ function load(raw) {
   const s = defaults(); let o = null;
   try { o = raw || JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { o = null; }
   if (o && typeof o === 'object') {
-    for (const k of ['trans', 'sound', 'tones', 'vol', 'med', 'sp']) if (o[k] !== undefined) s[k] = o[k];
+    for (const k of ['trans', 'gap', 'sound', 'tones', 'vol', 'med', 'sp', 'spOn', 'updated']) if (o[k] !== undefined && o[k] !== null) s[k] = o[k];
+    if (o.media && typeof o.media === 'object') for (const x in o.media) if (BYID[x] && o.media[x] && o.media[x].t) s.media[x] = { t: String(o.media[x].t), v: +o.media[x].v || 1 };
     if (o.modes) { s.modes.morning = fixMode('morning', o.modes.morning); s.modes.evening = fixMode('evening', o.modes.evening); }
     else if (o.st) s.modes.morning = fixMode('morning', { dur: o.dur, custom: o.custom, order: o.order, st: o.st });
   }
@@ -712,7 +794,19 @@ function load(raw) {
 }
 const hot = window.claude && window.claude.hot;
 let S = load(hot && hot.data && hot.data.settings ? hot.data.settings : null);
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+// Every change is kept on this device at once and sent to the server a moment later, so all your devices share it.
+let setT = null;
+function save() { S.updated = Date.now(); store(); if (role === 'owner') { clearTimeout(setT); setT = setTimeout(pushSettings, 1200); } }
+function pushSettings() { clearTimeout(setT); return api('/api/settings', { settings: S, updated: S.updated }).then(r => { if (r.status !== 200) locked(r); }); }
+function pullSettings() {
+  return api('/api/settings').then(r => {
+    if (r.status !== 200) { locked(r); return; }
+    const d = r.data;
+    if (d && d.settings && d.updated > (S.updated || 0)) { S = load(d.settings); S.updated = d.updated; store(); syncSound(); syncDock(); if (screen === 'home') renderHome(); }
+    else if (!(d && d.settings) || (S.updated || 0) > d.updated) { if (!S.updated) { S.updated = 1; store(); } pushSettings(); }
+  });
+}
 if (hot && hot.snapshot) hot.snapshot(() => ({ settings: S }));
 const MS = () => S.modes[mode];
 
@@ -728,13 +822,15 @@ function buildPlan() {
   for (const id of MS().order) {
     const st = MS().st[id], a = autoFor(id), list = st.order.filter(x => !st.off[x]);
     list.forEach((x, i) => plan.push({ ex: BYID[x], st: id, w: st.w[x] != null ? st.w[x] : a.w, r: st.r[x] != null ? st.r[x] : a.r, i: i + 1, n: list.length }));
+    if (list.length) plan[plan.length - 1].r = gapAfter(id);   // recovery before the next stage
   }
   if (plan.length) plan[plan.length - 1].r = 0;
   return plan;
 }
+function gapAfter(id) { const g = MS().st[id].g; return g != null ? g : S.gap; }
 const planSec = p => p.reduce((t, s) => t + s.w + s.r, 0);
 const fmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), x = s % 60; return m + ':' + String(x).padStart(2, '0'); };
-const isCustom = () => { const m = MS(), d = modeDefaults(mode); return m.custom || m.order.join() !== d.order.join() || S.trans !== 3 || d.order.some(id => { const st = m.st[id]; return st.sw != null || st.sr != null || Object.keys(st.off).length || Object.keys(st.w).length || Object.keys(st.r).length || st.order.join() !== d.st[id].order.join(); }); };
+const isCustom = () => { const m = MS(), d = modeDefaults(mode); return m.custom || m.order.join() !== d.order.join() || S.trans !== 3 || S.gap !== 5 || Object.keys(S.media).length || d.order.some(id => { const st = m.st[id]; return st.sw != null || st.sr != null || st.g != null || Object.keys(st.off).length || Object.keys(st.w).length || Object.keys(st.r).length || st.order.join() !== d.st[id].order.join(); }); };
 
 /* ---------- audio ---------- */
 let ac = null;
@@ -874,17 +970,28 @@ function show(id) { screen = id; for (const s of document.querySelectorAll('.scr
 const canEmbed = !/claude/i.test(location.hostname);
 const spEmbed = u => { const m = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/.exec(u || ''); return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0` : null; };
 let spSrc = null;
+/* One Spotify player for workout and meditation. It is created once and never removed while the link stays the
+   same, so music keeps playing from screen to screen; "hide" only moves it out of sight. */
 function syncDock() {
-  const src = canEmbed ? spEmbed(S.sp) : null, dock = $('spDock');
+  const src = canEmbed && role !== 'guest' ? spEmbed(S.sp) : null, dock = $('spDock');
   if (src !== spSrc) { spSrc = src; clear(dock); if (src) { const f = document.createElement('iframe'); f.src = src; f.width = '100%'; f.height = '152'; f.style.border = '0'; f.style.display = 'block'; f.title = 'Spotify player'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'; dock.appendChild(f); } }
-  dock.hidden = !(src && role !== 'guest' && (screen === 'medpick' || screen === 'med' || (screen === 'player' && mode === 'evening')));
+  dock.hidden = !src;
+  const here = screen === 'player' || screen === 'medpick' || screen === 'med' || screen === 'done';
+  const vis = !!src && here && S.spOn !== false;
+  dock.classList.toggle('away', !vis);
+  const f = dock.firstChild; if (f) f.height = screen === 'player' ? '80' : '152';
+  document.body.classList.toggle('dockon', vis && screen === 'player');
+  for (const b of [$('spBtn'), $('mSp')]) { b.hidden = !src; b.setAttribute('aria-pressed', String(S.spOn !== false)); }
+  $('spBtn').setAttribute('aria-label', S.spOn !== false ? 'Hide music player' : 'Show music player');
+  $('mSp').textContent = S.spOn !== false ? 'Hide music' : 'Show music';
 }
+function toggleDock() { S.spOn = S.spOn === false; save(); syncDock(); }
 
 /* home */
 const hero = new View($('hero'));
 let heroI = 0, heroT = 0;
 function setHero() { const list = MODES[mode].hero, ex = BYID[list[heroI % list.length]]; hero.setEx(ex); $('heroTag').textContent = ex.name; }
-function setTheme(m) { mode = m; document.body.dataset.mode = m; for (const v of [hero, stage, medView]) v.theme(m); }
+function setTheme(m) { mode = m; document.body.dataset.mode = m; renderScenes(m); for (const v of [hero, stage, medView]) v.theme(m); }
 function setMode(m) { setTheme(m); heroI = 0; heroT = 0; setHero(); renderHome(); }
 const fmtDay = k => keyDate(k).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 function renderHome() {
@@ -932,8 +1039,35 @@ const P = { plan: [], i: 0, phase: 'ready', left: 5, dur: 5, paused: false, last
 function buildProg() {
   $('prog').innerHTML = MS().order.concat(Object.keys(STG)).filter((id, k, a) => a.indexOf(id) === k && P.plan.some(s => s.st === id)).map(id => `<div data-st="${id}" style="flex:${P.plan.filter(s => s.st === id).reduce((t, s) => t + s.w + s.r, 0)}"><i style="width:0"></i></div>`).join('');
 }
+/* Your own GIF / MP4 for a move: fetched once as a file and shown in place of the animated figure.
+   (Loading it whole avoids video range requests, which some browsers need for streamed MP4.) */
+const CLIPS = {};
+const mediaMap = () => (role === 'guest' ? GS.media : S.media) || {};
+function clipUrl(id) {
+  const m = mediaMap()[id]; if (!m || role === 'local') return null;
+  const key = id + ':' + m.v;
+  if (!CLIPS[key]) CLIPS[key] = { url: null, p: fetch('/api/media?ex=' + encodeURIComponent(id) + '&v=' + m.v, { credentials: 'same-origin' }).then(r => (r.ok ? r.blob() : null)).then(b => { if (b) CLIPS[key].url = URL.createObjectURL(b); return CLIPS[key].url; }).catch(() => null) };
+  return CLIPS[key];
+}
+let clipShown = null;
+function showClip(ex) {
+  const c = clipUrl(ex.id), img = $('clipImg'), vid = $('clipVid'), m = mediaMap()[ex.id];
+  clipShown = ex.id;
+  const off = () => { $('pfig').classList.remove('clip'); img.hidden = true; vid.hidden = true; try { vid.pause(); } catch (e) { } };
+  if (!c) { off(); return; }
+  const put = url => {
+    if (clipShown !== ex.id || !url) { if (clipShown === ex.id) off(); return; }
+    const isVid = /^video\//.test(m.t);
+    $('pfig').classList.add('clip');
+    if (isVid) { img.hidden = true; if (vid.getAttribute('src') !== url) vid.src = url; vid.hidden = false; syncClipPlay(); }
+    else { vid.hidden = true; try { vid.pause(); } catch (e) { } if (img.getAttribute('src') !== url) img.src = url; img.hidden = false; }
+  };
+  if (c.url) put(c.url); else { off(); c.p.then(put); }
+}
+function syncClipPlay() { const v = $('clipVid'); if (v.hidden) return; try { if (P.paused || screen !== 'player') v.pause(); else { const r = v.play(); if (r && r.catch) r.catch(() => { }); } } catch (e) { } }
 function startPractice() {
   actx(); P.plan = buildPlan(); if (!P.plan.length) return;
+  for (const s of P.plan) clipUrl(s.ex.id);
   P.i = 0; P.phase = 'ready'; P.left = P.dur = 5; P.paused = false; P.lastSec = -1; P.done = 0; P.planned = planSec(P.plan); P.pid = Date.now(); P.recorded = false;
   buildProg();
   $('toMedBtn').hidden = mode === 'evening';
@@ -944,7 +1078,7 @@ function shownEx() { const s = cur(), nx = P.plan[P.i + 1]; return P.phase === '
 function renderStep() {
   const s = cur(), nx = P.plan[P.i + 1];
   const showEx = shownEx(), showStep = P.phase === 'rest' && nx ? nx : s;
-  stage.setEx(showEx); P.breath = null;
+  stage.setEx(showEx); showClip(showEx); P.breath = null;
   $('pfig').classList.toggle('rest', P.phase !== 'work'); $('upTag').hidden = P.phase === 'work';
   $('ring').classList.toggle('rest', P.phase !== 'work');
   $('pStage').textContent = STG[showStep.st].name;
@@ -956,6 +1090,7 @@ function renderStep() {
     if (nx) $('pNext').querySelector('b').textContent = nx.ex.name;
   }
   else if (P.phase === 'ready') { $('pPhase').textContent = 'Get ready'; $('pNext').textContent = 'The practice starts in a moment'; }
+  else if (nx && nx.st !== s.st) { $('pPhase').textContent = 'Recover before the next part'; $('pNext').innerHTML = 'Next part: <b></b>'; $('pNext').querySelector('b').textContent = STG[nx.st].name; }
   else { $('pPhase').textContent = STG[s.st].strength ? 'Active rest: shake out, breathe' : 'Rest and get ready'; $('pNext').textContent = ''; }
   if (!(P.phase === 'work' && s.ex.breath)) stopCues();
   updateClock(); bcast();
@@ -998,7 +1133,7 @@ function tickPlayer(dt) {
   updateClock();
 }
 function setPlayIcon() { $('playIc').innerHTML = P.paused ? '<path d="M7 4.5v15l12-7.5z"/>' : '<path d="M8 5h3v14H8zM14 5h3v14h-3z"/>'; $('playBtn').setAttribute('aria-label', P.paused ? 'Resume' : 'Pause'); }
-function togglePause() { P.paused = !P.paused; if (P.paused) stopCues(); P.breath = null; setPlayIcon(); bcast(); }
+function togglePause() { P.paused = !P.paused; if (P.paused) stopCues(); P.breath = null; setPlayIcon(); syncClipPlay(); bcast(); }
 function recordPractice(full) { if (P.recorded) return; P.recorded = true; record(mode, P.planned, P.done, full); }
 function finishPractice() {
   if (role === 'guest') { P.paused = true; P.left = 0; updateClock(); return; } // the host's next update moves us on
@@ -1015,11 +1150,13 @@ $('prevBtn').addEventListener('click', () => {
 $('soundBtn').addEventListener('click', () => { S.sound = !S.sound; save(); syncSound(); });
 function syncSound() { $('soundBtn').setAttribute('aria-pressed', String(S.sound)); $('soundBtn').setAttribute('aria-label', S.sound ? 'Sounds on' : 'Sounds off'); $('waves').setAttribute('display', S.sound ? 'inline' : 'none'); }
 $('fsBtn').addEventListener('click', fullscreen);
+$('spBtn').addEventListener('click', toggleDock);
+$('mSp').addEventListener('click', toggleDock);
 $('exitBtn').addEventListener('click', () => {
   if (role === 'guest') { leaveFollow(); return; }
-  P.paused = true; stopCues(); setPlayIcon(); bcast(); $('exitDlg').hidden = false; $('resumeBtn').focus();
+  P.paused = true; stopCues(); setPlayIcon(); syncClipPlay(); bcast(); $('exitDlg').hidden = false; $('resumeBtn').focus();
 });
-$('resumeBtn').addEventListener('click', () => { $('exitDlg').hidden = true; P.paused = false; setPlayIcon(); bcast(); });
+$('resumeBtn').addEventListener('click', () => { $('exitDlg').hidden = true; P.paused = false; setPlayIcon(); syncClipPlay(); bcast(); });
 $('toMedBtn').addEventListener('click', () => { $('exitDlg').hidden = true; unwake(); recordPractice(false); openMed('Meditation'); });
 $('endBtn').addEventListener('click', () => { $('exitDlg').hidden = true; unwake(); recordPractice(false); goHome(); });
 
@@ -1039,10 +1176,10 @@ $('tones').addEventListener('change', e => { S.tones = e.target.checked; save();
 $('vol').addEventListener('input', e => { S.vol = +e.target.value; save(); });
 $('vol').addEventListener('change', () => { if (S.tones) breathCue(true, 4); });
 $('spUrl').addEventListener('input', e => { S.sp = e.target.value.trim(); save(); syncSp(); syncDock(); });
-if (canEmbed) $('spNote').textContent = 'Paste a Spotify playlist, album or track link and a player appears in the corner; press play there. Full tracks need you to be signed in to Spotify in this browser, otherwise Spotify plays short previews. Turn the breathing sound off if you only want Spotify.';
+if (canEmbed) $('spNote').textContent = 'Paste a Spotify playlist, album or track link once: it is saved, and the player appears in the corner during the workout and meditation; press play there whenever you like. Full tracks need you to be signed in to Spotify in this browser, otherwise Spotify plays short previews. Turn the breathing sound off if you only want Spotify.';
 function startMed(total, left, t, paused) {
   M.total = total; M.left = left; M.t = t || 0; M.paused = !!paused; M.ph = null; M.recorded = false;
-  medView.setEx(MEDPOSE); $('mPause').textContent = M.paused ? 'Resume' : 'Pause'; show('med'); wake();
+  medView.setEx(MEDPOSE); medView.floor.setAttribute('display', 'none'); medView.line.setAttribute('display', 'none'); $('mPause').textContent = M.paused ? 'Resume' : 'Pause'; show('med'); wake();
 }
 $('medGo').addEventListener('click', () => { actx(); startMed(S.med * 60, S.med * 60, 0, false); beep(528, 1.2, .08); });
 $('medSkip').addEventListener('click', goHome);
@@ -1168,7 +1305,7 @@ $('invCopy').addEventListener('click', () => copyText(inviteMsg(), $('invCopy'))
 $('invShare').addEventListener('click', () => { navigator.share({ title: 'Practice with me', text: `Join my FabiFlow practice. PIN: ${ROOM.pin}`, url: inviteUrl() }).catch(() => { }); });
 
 function roomState() {
-  if (screen === 'player') return { scr: 'player', mode, pid: P.pid, plan: P.plan.map(s => [s.ex.id, s.st, s.w, s.r, s.i, s.n]), i: P.i, phase: P.phase, left: +P.left.toFixed(2), dur: P.dur, paused: P.paused || !$('exitDlg').hidden };
+  if (screen === 'player') return { scr: 'player', mode, media: S.media, pid: P.pid, plan: P.plan.map(s => [s.ex.id, s.st, s.w, s.r, s.i, s.n]), i: P.i, phase: P.phase, left: +P.left.toFixed(2), dur: P.dur, paused: P.paused || !$('exitDlg').hidden };
   if (screen === 'med') return { scr: 'med', mode, total: M.total, left: +M.left.toFixed(2), t: +M.t.toFixed(2), paused: M.paused };
   if (screen === 'medpick') return { scr: 'medpick', mode };
   if (screen === 'done') return { scr: 'done', mode, title: $('doneT').textContent, msg: $('doneMsg').textContent };
@@ -1188,7 +1325,7 @@ function sendState() {
 }
 
 /* guest side */
-const GS = { v: -1, follow: false, timer: 0, n: 0, ended: false };
+const GS = { v: -1, follow: false, timer: 0, n: 0, ended: false, media: {} };
 function enterGuest() {
   document.body.classList.add('guest');
   guestWait('Tap “Follow along” to join your friend’s practice. Your screen will move with theirs.');
@@ -1216,6 +1353,7 @@ function applyState(st, sat) {
   const el = Math.max(0, (Date.now() + srvOff - sat) / 1000);
   if (st.mode && st.mode !== mode && MODES[st.mode]) setTheme(st.mode);
   if (st.scr === 'player' && Array.isArray(st.plan)) {
+    GS.media = st.media && typeof st.media === 'object' ? st.media : {};
     if (P.pid !== st.pid) {
       P.plan = st.plan.map(a => ({ ex: BYID[a[0]], st: a[1], w: a[2], r: a[3], i: a[4], n: a[5] })).filter(s => s.ex && STG[s.st]);
       P.pid = st.pid; buildProg();
@@ -1246,21 +1384,26 @@ function renderCust() {
   $('cTitle').textContent = `Customize ${MODES[mode].name.toLowerCase()} practice`;
   $('cDur').innerHTML = MODES[mode].durs.map(([m]) => `<option value="${m}">${m} minutes</option>`).join('') + '<option value="custom">Custom</option>';
   $('cDur').value = MS().custom ? 'custom' : String(MS().dur); $('cMin').value = MS().custom || MODES[mode].def; $('cMinL').hidden = !MS().custom;
-  $('cTrans').value = S.trans; $('cSound').checked = S.sound;
+  $('cTrans').value = S.trans; $('cGap').value = S.gap; $('cSound').checked = S.sound; $('cSp').value = S.sp || ''; custMsg('');
   $('cList').innerHTML = MS().order.map((id, si) => {
     const st = MS().st[id];
     return `<section class="cs" data-st="${id}"><header><h3>${esc(STG[id].name)}</h3><span class="auto" id="au-${id}"></span><div class="mv"><button data-act="stUp" aria-label="Move ${esc(STG[id].name)} stage earlier" ${si ? '' : 'disabled'}>${UP}</button><button data-act="stDn" aria-label="Move ${esc(STG[id].name)} stage later" ${si < MS().order.length - 1 ? '' : 'disabled'}>${DN}</button></div></header>
-<div class="srow"><label>Work per move (s)<input type="number" min="3" max="1800" id="sw-${id}" value="${nv(st.sw)}"></label><label>Rest after each move (s)<input type="number" min="0" max="300" id="sr-${id}" value="${nv(st.sr)}"></label></div>
-<div class="colh"><span>On</span><span>No.</span><span>Move</span><span>Work s</span><span>Rest s</span><span></span><span></span></div>
-<ol class="cl">${st.order.map((x, k) => { const e = BYID[x]; return `<li data-ex="${x}" class="${st.off[x] ? 'off' : ''}"><input type="checkbox" id="on-${x}" ${st.off[x] ? '' : 'checked'} aria-label="Include ${esc(e.name)}"><span class="num">${e.n}</span><span class="nm">${esc(e.name)}</span><input type="number" min="3" max="1800" id="w-${x}" value="${nv(st.w[x])}" aria-label="Work seconds for ${esc(e.name)}"><input type="number" min="0" max="300" id="r-${x}" value="${nv(st.r[x])}" aria-label="Rest seconds after ${esc(e.name)}"><button data-act="up" aria-label="Move ${esc(e.name)} earlier" ${k ? '' : 'disabled'}>${UP}</button><button data-act="dn" aria-label="Move ${esc(e.name)} later" ${k < st.order.length - 1 ? '' : 'disabled'}>${DN}</button></li>`; }).join('')}</ol></section>`;
+<div class="srow"><label>Work per move (s)<input type="number" min="3" max="1800" id="sw-${id}" value="${nv(st.sw)}"></label><label>Rest after each move (s)<input type="number" min="0" max="300" id="sr-${id}" value="${nv(st.sr)}"></label>${si < MS().order.length - 1 ? `<label>Recover after this stage (s)<input type="number" min="0" max="600" id="sg-${id}" value="${nv(st.g)}"></label>` : ''}</div>
+<div class="colh"><span>On</span><span>No.</span><span>Move</span><span>Work s</span><span>Rest s</span><span>Picture</span><span></span><span></span></div>
+<ol class="cl">${st.order.map((x, k) => { const e = BYID[x]; return `<li data-ex="${x}" class="${st.off[x] ? 'off' : ''}"><input type="checkbox" id="on-${x}" ${st.off[x] ? '' : 'checked'} aria-label="Include ${esc(e.name)}"><span class="num">${e.n}</span><span class="nm">${esc(e.name)}</span><input type="number" min="3" max="1800" id="w-${x}" value="${nv(st.w[x])}" aria-label="Work seconds for ${esc(e.name)}"><input type="number" min="0" max="300" id="r-${x}" value="${nv(st.r[x])}" aria-label="Rest seconds after ${esc(e.name)}">${clipCell(x, e)}<button data-act="up" aria-label="Move ${esc(e.name)} earlier" ${k ? '' : 'disabled'}>${UP}</button><button data-act="dn" aria-label="Move ${esc(e.name)} later" ${k < st.order.length - 1 ? '' : 'disabled'}>${DN}</button></li>`; }).join('')}</ol></section>`;
   }).join('');
   refreshCust();
+}
+function clipCell(x, e) {
+  const has = !!S.media[x], dis = role !== 'owner' ? ' disabled title="Clips are stored on the server: unlock the app with your PIN"' : '';
+  return `<span class="clipc">${has ? `<button data-act="clip" class="on" aria-label="Replace the clip for ${esc(e.name)}"${dis}>${/^video/.test(S.media[x].t) ? 'MP4' : 'GIF'} clip</button><button data-act="unclip" class="x" aria-label="Remove the clip for ${esc(e.name)} and use the animated figure"${dis}>✕</button>` : `<button data-act="clip" aria-label="Add a GIF or MP4 for ${esc(e.name)}"${dis}>Add clip</button>`}</span>`;
 }
 function autoFor0(id) { const st = MS().st[id], sw = st.sw, sr = st.sr; st.sw = null; st.sr = null; const a = autoFor(id); st.sw = sw; st.sr = sr; return a; }
 function refreshCust() {
   for (const id of MS().order) {
     const st = MS().st[id], a = autoFor(id), au = $('au-' + id);
     if (au) au.textContent = `${st.order.filter(x => !st.off[x]).length} moves · ${a.w}s work · ${a.r}s rest each`;
+    const sg = $('sg-' + id); if (sg) sg.placeholder = S.gap;
     const sw = $('sw-' + id), sr = $('sr-' + id), a0 = autoFor0(id); if (sw) sw.placeholder = a0.w; if (sr) sr.placeholder = a0.r;
     for (const x of st.order) { const w = $('w-' + x), r = $('r-' + x); if (w) w.placeholder = a.w; if (r) r.placeholder = a.r; }
   }
@@ -1272,6 +1415,7 @@ $('cList').addEventListener('input', e => {
   const t = e.target, id = t.id; if (!id) return;
   const [kind, ...rest] = id.split('-'), key = rest.join('-');
   if (kind === 'sw' || kind === 'sr') MS().st[key][kind] = kind === 'sw' ? work(t.value) : num(t.value);
+  else if (kind === 'sg') { const v = num(t.value); MS().st[key].g = v == null ? null : Math.min(600, v); }
   else if (kind === 'on') { const ex = BYID[key]; if (t.checked) delete MS().st[ex.st].off[key]; else MS().st[ex.st].off[key] = true; t.closest('li').classList.toggle('off', !t.checked); }
   else if (kind === 'w' || kind === 'r') { const ex = BYID[key], v = kind === 'w' ? work(t.value) : num(t.value); if (v == null) delete MS().st[ex.st][kind][key]; else MS().st[ex.st][kind][key] = v; }
   save(); refreshCust();
@@ -1279,6 +1423,8 @@ $('cList').addEventListener('input', e => {
 $('cList').addEventListener('click', e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const act = b.dataset.act, li = b.closest('li'), sec = b.closest('.cs'), id = sec.dataset.st, ord = MS().order;
+  if (act === 'clip') { clipFor = li.dataset.ex; $('clipFile').value = ''; $('clipFile').click(); return; }
+  if (act === 'unclip') { removeClip(li.dataset.ex); return; }
   let focus;
   if (act === 'stUp' || act === 'stDn') { const i = ord.indexOf(id), j = act === 'stUp' ? i - 1 : i + 1; if (j < 0 || j >= ord.length) return; [ord[i], ord[j]] = [ord[j], ord[i]]; focus = `.cs[data-st="${id}"] button[data-act="${act}"]`; }
   else { const o = MS().st[id].order, x = li.dataset.ex, i = o.indexOf(x), j = act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; focus = `li[data-ex="${x}"] button[data-act="${act}"]`; }
@@ -1287,9 +1433,35 @@ $('cList').addEventListener('click', e => {
 });
 $('cDur').addEventListener('change', e => { const v = e.target.value; if (v === 'custom') { MS().custom = num($('cMin').value) || MODES[mode].def; } else { MS().dur = +v; MS().custom = null; } $('cMinL').hidden = !MS().custom; save(); refreshCust(); });
 $('cMin').addEventListener('input', e => { const v = num(e.target.value); if (v && v >= 5) { MS().custom = Math.min(180, v); save(); refreshCust(); } });
+let clipFor = null;
+function custMsg(t) { $('cMsg').textContent = t || ''; }
+$('clipFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0], x = clipFor; if (!f || !x) return;
+  const type = f.type || (/\.gif$/i.test(f.name) ? 'image/gif' : /\.webm$/i.test(f.name) ? 'video/webm' : 'video/mp4');
+  if (!/^(image\/gif|video\/mp4|video\/webm)$/.test(type)) { custMsg('Please choose a GIF, MP4 or WebM file.'); return; }
+  if (f.size > 4 * 1024 * 1024) { custMsg('That file is ' + (f.size / 1048576).toFixed(1) + ' MB. Clips can be up to 4 MB: shorten or compress it and try again.'); return; }
+  custMsg('Uploading ' + f.name + '…');
+  fetch('/api/media?ex=' + encodeURIComponent(x), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': type }, body: f })
+    .then(r => r.json().catch(() => ({})).then(j => ({ ok: r.ok, status: r.status, j })))
+    .then(r => {
+      if (!r.ok) { if (!locked({ status: r.status })) custMsg(r.j.error || 'The upload did not work. Try again.'); return; }
+      S.media[x] = { t: type, v: Date.now() }; save(); renderCust(); custMsg('Clip saved for ' + BYID[x].name + '. It plays instead of the animated figure.');
+    }, () => custMsg('The upload did not work. Check the connection and try again.'));
+});
+function removeClip(x) {
+  delete S.media[x]; save(); renderCust(); custMsg(BYID[x].name + ' uses the animated figure again.');
+  fetch('/api/media?ex=' + encodeURIComponent(x), { method: 'DELETE', credentials: 'same-origin' }).catch(() => { });
+}
+$('cGap').addEventListener('input', e => { const v = num(e.target.value); S.gap = v == null ? 5 : Math.min(600, v); save(); refreshCust(); });
+$('cSp').addEventListener('input', e => { S.sp = e.target.value.trim(); save(); syncDock(); });
 $('cTrans').addEventListener('input', e => { const v = num(e.target.value); S.trans = v == null ? 3 : Math.min(60, v); save(); refreshCust(); });
 $('cSound').addEventListener('change', e => { S.sound = e.target.checked; save(); syncSound(); });
-$('cReset').addEventListener('click', () => { S.modes[mode] = modeDefaults(mode); S.trans = 3; save(); renderCust(); });
+$('cReset').addEventListener('click', () => {
+  if (!confirm('Reset everything to the defaults?\n\nMorning and evening go back to the original order and timings, every move is switched on again, rests go back to 3 s between moves and 5 s between stages, and your clips are removed. Your Spotify link and your progress stay.')) return;
+  const keep = { sp: S.sp, spOn: S.spOn, vol: S.vol, tones: S.tones, med: S.med }, gone = Object.keys(S.media);
+  S = Object.assign(defaults(), keep); save(); syncSound(); syncDock(); renderCust(); custMsg('Everything is back to the defaults.');
+  for (const x of gone) fetch('/api/media?ex=' + encodeURIComponent(x), { method: 'DELETE', credentials: 'same-origin' }).catch(() => { });
+});
 $('custBtn').addEventListener('click', () => { renderCust(); show('cust'); $('cDone').focus(); });
 $('cDone').addEventListener('click', goHome);
 $('startBtn').addEventListener('click', startPractice);
@@ -1313,7 +1485,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (screen === 'player' || screen === 'med') wake();
   if (role === 'guest' && GS.follow) guestPoll();
-  if (role === 'owner' && screen === 'home') { syncPR().then(() => { if (screen === 'home') renderHome(); }); loadRoom(); }
+  if (role === 'owner' && screen === 'home') { syncPR().then(() => { if (screen === 'home') renderHome(); }); pullSettings(); loadRoom(); }
 });
 
 /* loop: timers run on real elapsed time; drawing runs on animation frames */
@@ -1363,6 +1535,7 @@ else api('/api/me').then(r => {
     role = r.data.role;
     if (role === 'guest') { enterGuest(); return; }
     syncPR().then(() => { if (screen === 'home') renderHome(); });
+    pullSettings(); syncDock();
     loadRoom();
     renderHome();
   } else if (!locked(r)) { if (devHost) renderHome(); else showMoved(); }
