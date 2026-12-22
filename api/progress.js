@@ -3,7 +3,8 @@ import { json, body, need } from '../lib/auth.js';
 import { readJSON, updateJSON } from '../lib/store.js';
 
 const DOC = 'progress.json';
-const MODES = ['morning', 'evening', 'med'];
+const MODES = ['morning', 'evening', 'med', 'breath'];
+const FEEL = ['good', 'ok', 'bad'];
 const n = (v, max) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
 
 function clean(x) {
@@ -15,7 +16,9 @@ function clean(x) {
     id: x.id, day: x.day, mode: x.mode,
     planned: n(x.planned, 86400), done: n(x.done, 86400), full: !!x.full,
     at: typeof x.at === 'string' ? x.at.slice(0, 30) : new Date().toISOString(),
-    ...(x.friend ? { friend: true } : {})
+    ...(x.friend ? { friend: true } : {}),
+    ...(typeof x.p === 'string' && /^[a-z]{2,8}$/.test(x.p) ? { p: x.p } : {}),
+    ...(FEEL.includes(x.feel) ? { feel: x.feel } : {})
   };
 }
 
@@ -38,9 +41,13 @@ export async function POST(req) {
   const prefs = b.prefs && typeof b.prefs === 'object' ? { reminders: b.prefs.reminders !== false, updated: n(b.prefs.updated, 9e15) } : null;
   const out = await updateJSON(DOC, d => {
     d = d || empty();
-    const have = new Set(d.sessions.map(x => x.id));
+    const have = new Map(d.sessions.map(x => [x.id, x]));
     let changed = false;
-    for (const x of add) if (!have.has(x.id)) { d.sessions.push(x); have.add(x.id); changed = true; }
+    for (const x of add) {
+      const old = have.get(x.id);
+      if (!old) { d.sessions.push(x); have.set(x.id, x); changed = true; }
+      else if (x.feel && old.feel !== x.feel) { old.feel = x.feel; changed = true; }   // the optional comfort rating comes after the session
+    }
     if (prefs && prefs.updated > (d.prefs.updated || 0)) { d.prefs = prefs; changed = true; }
     if (!changed) return undefined;
     d.sessions.sort((a, c) => (a.at < c.at ? -1 : 1));

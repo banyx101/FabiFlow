@@ -100,6 +100,7 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 <button id="startBtn" class="primary">Start practice</button>
 <button id="custBtn">Customize order and timing</button>
 <button id="medOnly">Meditate only</button>
+<button id="bwOnly">Breathwork</button>
 <a id="printBtn" class="btnlink" href="FabiFlow-printout-A3.pdf" download="FabiFlow-printout-A3.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download printout (A3 PDF)</a>
 </div>
 <div class="tools"><button id="statsBtn">Progress and awards</button><button id="inviteBtn" hidden>Practise with a friend</button><button id="lockBtn" hidden>Lock</button></div>
@@ -117,6 +118,7 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 #pTotal{font-variant-numeric:tabular-nums;color:var(--mute);font-size:clamp(14px,1.2vw,20px)}
 .pmain{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(12px,2vw,32px);padding:0 clamp(16px,3vw,40px);min-height:0}
 .pfig{position:relative;border-radius:28px;overflow:hidden;background:var(--g2);min-height:0}
+#pBr{position:absolute;left:50%;top:50%;width:46vh;height:46vh;margin-left:-23vh;width:min(46vh,72vw);height:min(46vh,72vw);margin-left:calc(min(46vh,72vw) / -2);border-radius:50%;border:2px solid rgba(53,184,168,.55);background:radial-gradient(circle,rgba(53,184,168,.16),rgba(53,184,168,.04) 65%,transparent 70%);pointer-events:none;transform:translateY(-50%)}
 #clipImg,#clipVid{position:absolute;top:4%;left:4%;width:92%;height:92%;object-fit:contain;border-radius:18px}
 .pfig.clip #stage{visibility:hidden}
 #stage{position:absolute;top:0;left:0;width:100%;height:100%}
@@ -154,7 +156,7 @@ body.guest #prevBtn,body.guest #playBtn,body.guest #nextBtn,body.guest #mPause{d
 <section id="player" class="screen" hidden>
 <header class="ptop"><span class="pill" id="pStage">Tap massage</span><span id="pCount"></span><span id="pFriend" hidden></span><span class="sp"></span><span id="pTotal"></span></header>
 <div class="pmain">
-<div class="pfig" id="pfig"><div class="scene" data-scene="stage"></div><svg id="stage" viewBox="5 12 190 186" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated demonstration"></svg><img id="clipImg" alt="" hidden><video id="clipVid" muted loop playsinline hidden></video><span id="upTag" hidden>Up next</span></div>
+<div class="pfig" id="pfig"><div class="scene" data-scene="stage"></div><svg id="stage" viewBox="5 12 190 186" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated demonstration"></svg><img id="clipImg" alt="" hidden><video id="clipVid" muted loop playsinline hidden></video><div id="pBr" hidden></div><span id="upTag" hidden>Up next</span></div>
 <div class="pinfo">
 <p class="phase" id="pPhase">Get ready</p>
 <h2 id="pName" aria-live="polite">Hops</h2>
@@ -242,6 +244,92 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 </section>
 
 <style>
+#bwpick{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:20px;padding:32px 20px 40px;background:radial-gradient(90% 80% at 50% 10%,var(--g1),var(--deep))}
+#bwpick h2{font-size:clamp(34px,4.4vw,60px);text-align:center}
+#bwpick>p{margin:0;color:var(--mute);max-width:38em;text-align:center;font-size:clamp(16px,1.3vw,19px)}
+.bwcards{width:min(1100px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.bwc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:104px;padding:14px 16px;border-radius:18px;white-space:normal}
+.bwc b{font:700 19px/1.15 'Space Grotesk',sans-serif}
+.bwc span{font-size:13px;color:var(--mute);line-height:1.3}
+.bwc[aria-checked=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+.bwc[aria-checked=true] span{color:var(--deep);opacity:.75}
+.bwc.apnea{border-style:dashed;opacity:.8}
+.bwdet{width:min(1100px,100%);display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.bwdet h3{font-size:24px}
+.bwdet p{margin:0;color:var(--mute);line-height:1.45}
+.bwdet .rh{color:var(--ink);font-weight:600}
+.bwdur{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bwdur button{min-width:84px}
+.bwdur button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.bwopt{width:min(1100px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 20px}
+.bwopt h3{grid-column:1/-1;font-size:18px}
+.bwopt label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+.bwopt label.ck{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}
+.bwopt select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);padding:0 10px;font-size:16px}
+.bwopt input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.bwopt input[type=range]{accent-color:var(--acc)}
+.bwsafe{width:min(1100px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 20px;color:var(--mute)}
+.bwsafe summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px;display:flex;align-items:center}
+.bwsafe ul{margin:8px 0 4px;padding-left:20px;line-height:1.5}
+#bw{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 20px;text-align:center;background:radial-gradient(90% 80% at 50% 30%,#10202A,#05090D)}
+#bwName{margin:0;color:var(--mute);font-size:16px;letter-spacing:.06em;text-transform:uppercase}
+#bwText{font:600 clamp(28px,3.6vw,52px)/1.1 'Space Grotesk',sans-serif;margin:0;min-height:1.1em}
+#bwRing{position:relative;width:56vh;height:56vh;width:min(56vh,80vw);height:min(56vh,80vw);display:flex;align-items:center;justify-content:center}
+#bwCircle{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:radial-gradient(circle,rgba(53,184,168,.38),rgba(53,184,168,.08) 64%,transparent 70%);border:2px solid rgba(53,184,168,.55);transform:scale(.62)}
+#bwSub{position:relative;color:var(--mute);font-size:15px}
+#bwCap{margin:0;min-height:2.8em;max-width:34em;color:var(--ink);opacity:.85;font-size:17px;line-height:1.4}
+#bwLeft{font:700 clamp(30px,3.6vw,52px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;margin:0}
+#bwBar{width:min(420px,80vw);height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+#bwBar i{display:block;height:100%;width:0;background:rgba(53,184,168,.8)}
+#bwNat[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+#bwDim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(0,0,0,.88);display:flex;align-items:flex-end;justify-content:center;padding-bottom:28px;color:rgba(255,255,255,.35);font-size:14px;cursor:pointer}
+#bwFeel{display:grid;gap:10px;justify-items:center}
+#bwFeel div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#bwFeel button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+#bwTip{max-width:34em;color:var(--mute);margin:0;line-height:1.45}
+@media (max-width:900px){.bwcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:720px){#bw{gap:8px;padding:14px 20px}#bwRing{width:40vh;height:40vh;width:min(40vh,70vw);height:min(40vh,70vw)}#bwCap{min-height:1.4em;font-size:15px}#bwText{font-size:clamp(24px,3vw,40px)}}
+@media (max-width:420px){.bwc{min-height:0}.bwc span{display:none}.bwc span.w{display:block}}
+</style>
+<section id="bwpick" class="screen" hidden>
+<h2>Breathwork</h2>
+<p>Choose what you need right now. Once it starts you can close your eyes: soft sounds and a quiet voice guide each breath. The rhythm is a guide, not a test.</p>
+<div class="bwcards" id="bwCards" role="radiogroup" aria-label="Breathing technique"></div>
+<div class="bwdet" id="bwDet" aria-live="polite"></div>
+<div class="bwopt">
+<h3>Sound and screen</h3>
+<label>Guidance<select id="bwGuide"><option value="both">Voice and soft tones</option><option value="tones">Soft tones only</option><option value="voice">Voice only</option><option value="silent">Silent (follow the circle)</option></select></label>
+<label>Pace<select id="bwPace"><option value="0.8">Quicker, shorter breaths</option><option value="1">As described</option><option value="1.2">Slower, longer breaths</option></select></label>
+<label>Volume<input type="range" id="bwVol" min="0" max="1" step="0.05" aria-label="Guidance volume"></label>
+<label class="ck" id="bwBoxL"><input type="checkbox" id="bwBox"> Focus: box breathing (short pauses, only if comfortable)</label>
+<label class="ck"><input type="checkbox" id="bwDimC"> Dim the screen once it starts (tap to wake)</label>
+<label class="ck" id="bwVibL" hidden><input type="checkbox" id="bwVib"> Gentle vibration when the breath changes</label>
+<label class="ck" id="bwLoudL" hidden><input type="checkbox" id="bwLoud"> iPhone: play sounds even when the silent switch is on</label>
+</div>
+<details class="bwsafe"><summary>Before you start</summary><ul>
+<li>Sit or lie somewhere safe and comfortable. Never practise while driving, cycling, standing where you could fall, or in or near water (bath, shower, pool).</li>
+<li>Loosen tight clothing; let the shoulders, jaw and belly relax.</li>
+<li>Breathe gently. Don’t fill the lungs to the maximum and don’t force the count: you can switch to natural breathing or stop at any time.</li>
+<li>Stop and breathe normally if you feel dizzy, faint, tingling, panicky, short of breath or unwell. If that is strong or keeps happening, talk to a doctor.</li>
+<li>With a heart or lung condition, a history of fainting or seizures, or in pregnancy, check with a health professional before more intensive breathwork.</li>
+<li>Keep the screen on (it dims instead of locking): a locked phone may stop the sounds.</li>
+</ul></details>
+<div class="mact"><button id="bwGo" class="primary">Start session</button><button id="bwBack">Back</button></div>
+</section>
+
+<section id="bw" class="screen" hidden>
+<p id="bwName">Relaxation</p>
+<p id="bwText">Settle in</p>
+<div id="bwRing"><div id="bwCircle"></div><span id="bwSub"></span></div>
+<p id="bwCap" aria-live="polite"></p>
+<p id="bwLeft">5:00</p><div id="bwBar"><i></i></div>
+<div class="mact"><button id="bwPause">Pause</button><button id="bwNat" aria-pressed="false">Breathe naturally</button><button id="bwStop">End now</button></div>
+<div id="bwFeel" hidden><p style="margin:0;color:var(--mute)">How did that feel? (optional)</p><div><button data-feel="good" aria-pressed="false">Comfortable</button><button data-feel="ok" aria-pressed="false">Neutral</button><button data-feel="bad" aria-pressed="false">Uncomfortable</button></div><p id="bwTip" hidden></p></div>
+<div class="mact" id="bwEndAct" hidden><button id="bwAgain">Again</button><button id="bwHome" class="primary">Done</button></div>
+<div id="bwDim" hidden>Tap to show the controls</div>
+</section>
+
+<style>
 #done{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:24px;background:var(--deep)}
 #done h2{font-size:clamp(36px,5vw,72px)}
 #done p{margin:0;color:var(--mute);font-size:18px}
@@ -281,7 +369,7 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 .cd.today{outline:2px solid var(--acc);outline-offset:-2px}.cd.fut{opacity:.35}
 .cd div{display:flex;gap:4px;flex-wrap:wrap}
 .mk{width:10px;height:10px;border-radius:50%;display:inline-block}
-.mk.morning{background:#F59A3C}.mk.evening{background:#8EA8FF}.mk.med{background:#F5F1E8}.mk.part{opacity:.4}
+.mk.morning{background:#F59A3C}.mk.evening{background:#8EA8FF}.mk.med{background:#F5F1E8}.mk.breath{background:#5FD0BE}.mk.part{opacity:.4}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute)}.legend span{display:flex;align-items:center;gap:6px}
 .recent{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .recent li{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);font-size:15px}
@@ -304,7 +392,7 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 <div class="tiles" id="sTiles"></div>
 <div class="box"><div class="calh"><button id="calPrev" aria-label="Previous month"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h3 id="calTitle" aria-live="polite"></h3><button id="calNext" aria-label="Next month"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
 <div id="cal"></div>
-<div class="legend"><span><i class="mk morning"></i>Morning</span><span><i class="mk evening"></i>Evening</span><span><i class="mk med"></i>Meditation</span><span><i class="mk morning part"></i>Partly done</span><span>A coloured day counts toward your streak</span></div></div>
+<div class="legend"><span><i class="mk morning"></i>Morning</span><span><i class="mk evening"></i>Evening</span><span><i class="mk med"></i>Meditation</span><span><i class="mk breath"></i>Breathwork</span><span><i class="mk morning part"></i>Partly done</span><span>A coloured day counts toward your streak</span></div></div>
 <div class="box"><h3>Awards</h3><div class="badges" id="sBadges"></div></div>
 <div class="box"><h3>Recent sessions</h3><ul class="recent" id="sRecent"></ul></div>
 <div class="box"><h3>Reminders</h3><label class="chk" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="sRem" style="width:22px;height:22px;accent-color:var(--acc)"> When I open the app, remind me if I missed days</label></div>
@@ -355,6 +443,11 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 .mv svg,.cl button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .srow{display:flex;flex-wrap:wrap;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
 .srow input{width:8em}
+.srow label{display:flex;flex-direction:column;gap:6px}
+.srow select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);padding:0 8px;font-size:16px}
+.srow label.ck{flex-direction:row;align-items:center;gap:10px;min-height:44px;align-self:flex-end}
+.srow label.ck input{width:22px;height:22px;accent-color:var(--acc)}
+#cBw{margin-bottom:16px}
 .cl{list-style:none;margin:0;padding:6px 10px 10px}
 .cl li{display:grid;grid-template-columns:44px 2.4em minmax(0,1fr) 5.2em 5.2em 8.6em 44px 44px;gap:8px;align-items:center;padding:6px 8px;border-radius:12px}
 .cl li:nth-child(odd){background:rgba(255,255,255,.03)}
@@ -400,6 +493,7 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 <p class="fine">Leave a time box empty to use the automatic value shown in grey, which comes from the workout length. Untick a move to skip it. Use the arrows to change the order of moves and stages. “Rest between stages” is the recovery time after the last move of a stage, before the next stage starts. “Add clip” lets you show your own GIF or short MP4 (up to 4 MB) for a move instead of the animated figure. Your choices are saved and come back next time, on every device you unlock with your PIN.</p>
 <p class="fine" id="cMsg" role="status"></p>
 <input type="file" id="clipFile" accept="image/gif,video/mp4,video/webm,.gif,.mp4,.m4v,.webm" hidden>
+<div id="cBw"></div>
 <div id="cList"></div>
 </div>
 </section>
@@ -503,6 +597,48 @@ E('stretch', 12, 'Plow', 'Hips over the head, toes toward the floor; skip it if 
 E('ebreath', 1, 'Belly breathing', 'Lie on your back, hands on the belly. Breathe deep into the stomach, in and out through the mouth. To finish, breathe out fully, hold for a moment, then breathe normally through the nose.', 8, [sd({ x: 112, y: 178, t: -90, hl: [93, 167], hr: [97, 168], fl: [148, 188], fr: [151, 188], kl: 'up', kr: 'up', bl: 'down', br: 'down' }), sd({ x: 112, y: 178, t: -90, tl: 1.03, hl: [93, 162], hr: [97, 163], fl: [148, 188], fr: [151, 188], kl: 'up', kr: 'up', bl: 'down', br: 'down' })], { view: VL, breath: 1, mat: 1 });
 E('emed', 1, 'Lying meditation', 'Lie still and let the body grow heavy. Follow the breath. It is fine to drift off to sleep.', 10, [sd({ x: 112, y: 178, t: -90, hl: [96, 188], hr: [100, 188], fl: [192, 186], fr: [194, 185] }), sd({ x: 112, y: 178, t: -90, tl: 1.02, hl: [96, 187], hr: [100, 187], fl: [192, 186], fr: [194, 185] })], { view: VL, breath: 1, mat: 1 });
 const MEDPOSE = { id: 'med', p: 10, k: [{ y: 178, ...XL, hl: [56, 176], hr: [144, 176] }, { y: 178, tl: 1.04, ...XL, hl: [56, 176], hr: [144, 176] }], view: '20 70 160 128', taps: [] };
+/* Breathwork techniques. Phases: in, top (a small second sip of air), out, hold. Times are starting settings
+   for generally healthy adults, never targets: the user can slow down, speed up or just breathe naturally. */
+const BW = {
+  relax: { n: 1, name: 'Relaxation', short: 'Relax', pose: 'seat', durs: [5, 8, 10], def: 5, ph: [['in', 4], ['out', 6]], when: 'After work or during a break',
+    purpose: 'Settle down, let go of everyday tension or take a quiet break.', how: 'In gently through the nose for 4 seconds, out slowly for 6. No holding.',
+    cue: 'Relax the forehead, jaw, shoulders and hands. Let the belly move; no need for a big breath.',
+    intro: 'Relaxation. Let your shoulders soften. Breathe in gently, and let the breath out a little longer. You do not need to take a deep breath.',
+    close: 'Take a moment before you return to your day.' },
+  sleep: { n: 2, name: 'Sleep breathing', short: 'Sleep', pose: 'lie', durs: [5, 10, 15], def: 5, ph: [['in', 4], ['out', 6]], soft: 1, when: 'In bed, before sleep',
+    purpose: 'A quiet way into sleep. Best done lying in bed with the lights low.', how: 'Small, quiet breaths: about 4 seconds in, 6 out. No holding. The sound fades out at the end.',
+    cue: 'Lie back and let the bed carry you. Keep the breath small, soft and quiet. If you get sleepy, stop following and rest.',
+    intro: 'Sleep breathing. Let the bed support your body. There is nothing to achieve. Follow the soft sounds for as long as they help, and if you get sleepy, let them fade and rest.',
+    close: '' },
+  focus: { n: 3, name: 'Focus', short: 'Focus', pose: 'seat', durs: [2, 3, 5], def: 3, ph: [['in', 4], ['out', 4]], box: [['in', 4], ['hold', 4], ['out', 4], ['hold', 4]], when: 'Before focused work or study',
+    purpose: 'Get clear and steady before work, study or a demanding task.', how: 'Even breathing: 4 seconds in, 4 out. Optional box breathing adds short pauses, only if comfortable.',
+    cue: 'Sit upright but soft. When the mind wanders, come back on the next breath.',
+    intro: 'Focus. Sit upright but relaxed. Breathe in and out evenly. When your attention wanders, simply return on the next breath.',
+    close: 'Now bring your attention to the task in front of you.' },
+  sigh: { n: 4, name: 'Stress relief', short: 'Sigh', pose: 'seat', durs: [1, 2, 5], def: 2, ph: [['in', 2.5], ['top', 1], ['out', 6]], when: 'In a stressful moment',
+    purpose: 'Cyclic sighing: a quick reset when stress is high or after a tense moment.', how: 'A gentle breath in through the nose, a small top-up sip, then a long, easy breath out.',
+    cue: 'Keep the shoulders down. The second sip is small; let the long breath out happen without pushing.',
+    intro: 'Stress relief. Take a gentle breath in through the nose, add a small sip on top, then let a long, easy breath out. Keep it soft. Nothing needs to be big.',
+    close: 'Notice how you feel now.' },
+  resil: { n: 5, name: 'Steady breathing', short: 'Steady', pose: 'seat', durs: [5, 8, 10], def: 5, ph: [['in', 5], ['out', 5]], when: 'Morning, or before a challenge',
+    purpose: 'Practise staying steady. About six even breaths a minute, sometimes called resonance breathing.', how: '5 seconds in, 5 out, no holding. If you like, picture a small, manageable challenge and meeting it calmly.',
+    cue: 'Feet supported, breath even and unforced. If a thought pulls you away, return to the rhythm.',
+    intro: 'Steady breathing. Five seconds in, five seconds out, with no effort. If you like, bring to mind a small challenge ahead, and picture yourself meeting it calmly.',
+    close: 'Think of one practical next step, then carry this steadiness with you.' },
+  belly: { n: 6, name: 'Flow60 belly breathing', short: 'Belly', pose: 'lie', durs: [3, 5, 8], def: 5, ph: [['in', 4], ['out', 4]], when: 'Evening, lying down',
+    purpose: 'Mike Chang’s bedtime belly breathing from the Flow60 evening routine.', how: 'Hands on the belly, breathe into the stomach, in and out through the mouth. To finish: breathe out fully, rest a moment, then breathe normally through the nose.',
+    cue: 'Hands on the belly. Breathe into the stomach, in and out through the mouth. Finish by breathing normally through the nose.',
+    intro: 'Belly breathing. Rest your hands on your belly. Breathe in and out through the mouth, letting the belly rise and fall.',
+    close: 'Breathe out fully, rest a moment, then breathe normally through the nose.' },
+  natural: { n: 7, name: 'Natural breathing', short: 'Natural', pose: 'seat', durs: [3, 5, 10], def: 5, ph: null, when: 'Any time, the gentlest option',
+    purpose: 'No rhythm to follow: just notice the breath as it is. The gentlest choice if paced breathing feels hard.', how: 'Breathe however your body wants. A soft voice checks in now and then.',
+    cue: 'Simply notice the breath, without changing it.',
+    intro: 'Natural breathing. There is no rhythm to follow. Simply notice your breath as it comes and goes.',
+    close: 'Take a moment before you move on.' }
+};
+const BWKEYS = Object.keys(BW);
+const LIEK = [sd({ x: 112, y: 178, t: -90, hl: [93, 167], hr: [97, 168], fl: [148, 188], fr: [151, 188], kl: 'up', kr: 'up', bl: 'down', br: 'down' }), sd({ x: 112, y: 178, t: -90, tl: 1.03, hl: [93, 162], hr: [97, 163], fl: [148, 188], fr: [151, 188], kl: 'up', kr: 'up', bl: 'down', br: 'down' })];
+for (const k of BWKEYS) { const b = BW[k]; E('bw', b.n, b.name, b.cue, 10, b.pose === 'lie' ? LIEK : [{ y: 178, ...XL, hl: [56, 176], hr: [144, 176] }, { y: 178, tl: 1.04, ...XL, hl: [56, 176], hr: [144, 176] }], b.pose === 'lie' ? { view: VL, mat: 1, bwp: k } : { view: '20 70 160 128', bwp: k }); }
 for (const e of EX) {
   const af = e.view === VF ? .58 : ['tap-9', 'tap-10', 'tap-11', 'tap-12', 'tap-14', 'tap-17', 'stand-38'].includes(e.id) ? .8 : 0;
   if (af) e.k = e.k.map(x => Object.assign({ af }, x));
@@ -515,7 +651,7 @@ const BYID = Object.fromEntries(EX.map(e => [e.id, e]));
 
 const STG = {
   tap: { name: 'Tap massage' }, face: { name: 'Face and pressure points' }, stand: { name: 'Standing and organ massage' },
-  str: { name: 'Strength', strength: 1 }, stretch: { name: 'Stretching' }, ebreath: { name: 'Breathing' }, emed: { name: 'Lying meditation' }
+  str: { name: 'Strength', strength: 1 }, stretch: { name: 'Stretching' }, ebreath: { name: 'Breathing' }, emed: { name: 'Lying meditation' }, bw: { name: 'Breathwork' }
 };
 const MODES = {
   morning: { name: 'Morning', durs: [[20, 'quick'], [30, 'standard'], [60, 'full']], def: 60, stages: ['tap', 'face', 'stand', 'str', 'stretch'], shares: { tap: .30, face: .08, stand: .12, str: .20, stretch: .30 },
@@ -794,16 +930,32 @@ class View {
 
 /* ---------- settings ---------- */
 const KEY = 'flow60-practice-v1';
-const modeDefaults = m => ({ dur: MODES[m].def, custom: null, order: MODES[m].stages.slice(), st: Object.fromEntries(MODES[m].stages.map(id => [id, { order: EX.filter(e => e.st === id).map(e => e.id), off: {}, w: {}, r: {}, sw: null, sr: null, g: null }])) });
-const defaults = () => ({ trans: 3, gap: 5, sound: true, tones: true, vol: .5, med: 10, sp: '', spOn: true, media: {}, updated: 0, modes: { morning: modeDefaults('morning'), evening: modeDefaults('evening') } });
+const modeDefaults = m => ({ dur: MODES[m].def, custom: null, bw: rbwDefaults(m), order: MODES[m].stages.slice(), st: Object.fromEntries(MODES[m].stages.map(id => [id, Object.assign({ order: EX.filter(e => e.st === id).map(e => e.id), off: {}, w: {}, r: {}, sw: null, sr: null, g: null }, id === 'ebreath' ? { bw: 'sleep' } : {})])) });
+// Breathwork options: last technique, minutes per technique, guidance (both | tones | voice | silent), pace factor, box pauses, dim screen, vibration.
+const bwDefaults = () => ({ last: 'relax', dur: {}, guide: 'both', pace: 1, box: false, dim: true, vib: false });
+function fixBw(o) {
+  const d = bwDefaults(); if (!o || typeof o !== 'object') return d;
+  if (BW[o.last]) d.last = o.last;
+  if (o.dur && typeof o.dur === 'object') for (const k in o.dur) if (BW[k] && +o.dur[k] >= 1 && +o.dur[k] <= 60) d.dur[k] = Math.round(+o.dur[k]);
+  if (['both', 'tones', 'voice', 'silent'].indexOf(o.guide) >= 0) d.guide = o.guide;
+  if ([.8, 1, 1.2].indexOf(+o.pace) >= 0) d.pace = +o.pace;
+  d.box = !!o.box; d.dim = o.dim !== false; d.vib = !!o.vib;
+  return d;
+}
+// A breathwork block inside a routine: off by default; technique, minutes, at the start or the end.
+const rbwDefaults = m => ({ on: false, p: m === 'evening' ? 'relax' : 'resil', min: 5, at: m === 'evening' ? 'start' : 'end' });
+const defaults = () => ({ trans: 3, gap: 5, sound: true, tones: true, vol: .5, med: 10, sp: '', spOn: true, media: {}, bw: bwDefaults(), updated: 0, modes: { morning: modeDefaults('morning'), evening: modeDefaults('evening') } });
 function fixMode(m, saved) {
   const d = modeDefaults(m), s = Object.assign(d, saved || {});
+  const rb = rbwDefaults(m), ob = s.bw && typeof s.bw === 'object' ? s.bw : {};
+  s.bw = { on: !!ob.on, p: BW[ob.p] ? ob.p : rb.p, min: Math.max(1, Math.min(60, Math.round(+ob.min) || rb.min)), at: ob.at === 'start' ? 'start' : ob.at === 'end' ? 'end' : rb.at };
   s.order = (s.order || []).filter(id => MODES[m].stages.includes(id)); for (const id of MODES[m].stages) if (!s.order.includes(id)) s.order.push(id);
   s.st = s.st || {};
   for (const id of MODES[m].stages) {
     const dd = modeDefaults(m).st[id], st = s.st[id] = Object.assign({}, dd, s.st[id] || {});
     st.order = (st.order || []).filter(x => BYID[x] && BYID[x].st === id); for (const x of dd.order) if (!st.order.includes(x)) st.order.push(x);
     st.off = st.off || {}; st.w = st.w || {}; st.r = st.r || {};
+    if (id === 'ebreath') st.bw = BW[st.bw] ? st.bw : 'sleep';
   }
   for (const k of Object.keys(s.st)) if (!MODES[m].stages.includes(k)) delete s.st[k];
   if (!MODES[m].durs.some(d2 => d2[0] === s.dur)) s.dur = MODES[m].def;
@@ -814,6 +966,7 @@ function load(raw) {
   try { o = raw || JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { o = null; }
   if (o && typeof o === 'object') {
     for (const k of ['trans', 'gap', 'sound', 'tones', 'vol', 'med', 'sp', 'spOn', 'updated']) if (o[k] !== undefined && o[k] !== null) s[k] = o[k];
+    s.bw = fixBw(o.bw);
     if (o.media && typeof o.media === 'object') for (const x in o.media) if ((BYID[x] || /^bg-(morning|evening)$/.test(x)) && o.media[x] && o.media[x].t) s.media[x] = { t: String(o.media[x].t), v: +o.media[x].v || 1 };
     if (o.modes) { s.modes.morning = fixMode('morning', o.modes.morning); s.modes.evening = fixMode('evening', o.modes.evening); }
     else if (o.st) s.modes.morning = fixMode('morning', { dur: o.dur, custom: o.custom, order: o.order, st: o.st });
@@ -849,16 +1002,26 @@ function buildPlan() {
   const plan = [];
   for (const id of MS().order) {
     const st = MS().st[id], a = autoFor(id), list = st.order.filter(x => !st.off[x]);
-    list.forEach((x, i) => plan.push({ ex: BYID[x], st: id, w: st.w[x] != null ? st.w[x] : a.w, r: st.r[x] != null ? st.r[x] : a.r, i: i + 1, n: list.length }));
+    list.forEach((x, i) => {
+      const step = { ex: BYID[x], st: id, w: st.w[x] != null ? st.w[x] : a.w, r: st.r[x] != null ? st.r[x] : a.r, i: i + 1, n: list.length };
+      if (id === 'ebreath') { step.bw = st.bw || 'sleep'; if (step.bw !== 'belly') step.ex = bwEx(step.bw); }   // the evening breathing uses the chosen technique
+      plan.push(step);
+    });
     if (list.length) plan[plan.length - 1].r = gapAfter(id);   // recovery before the next stage
+  }
+  const rb = MS().bw;
+  if (rb && rb.on && BW[rb.p]) {
+    const step = { ex: bwEx(rb.p), st: 'bw', w: rb.min * 60, r: S.gap, i: 1, n: 1, bw: rb.p };
+    if (rb.at === 'start') plan.unshift(step); else { if (plan.length) plan[plan.length - 1].r = S.gap; plan.push(step); }
   }
   if (plan.length) plan[plan.length - 1].r = 0;
   return plan;
 }
-function gapAfter(id) { const g = MS().st[id].g; return g != null ? g : S.gap; }
+const bwEx = k => BYID['bw-' + BW[k].n];
+function gapAfter(id) { const st = MS().st[id], g = st ? st.g : null; return g != null ? g : S.gap; }
 const planSec = p => p.reduce((t, s) => t + s.w + s.r, 0);
 const fmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), x = s % 60; return m + ':' + String(x).padStart(2, '0'); };
-const isCustom = () => { const m = MS(), d = modeDefaults(mode); return m.custom || m.order.join() !== d.order.join() || S.trans !== 3 || S.gap !== 5 || Object.keys(S.media).length || d.order.some(id => { const st = m.st[id]; return st.sw != null || st.sr != null || st.g != null || Object.keys(st.off).length || Object.keys(st.w).length || Object.keys(st.r).length || st.order.join() !== d.st[id].order.join(); }); };
+const isCustom = () => { const m = MS(), d = modeDefaults(mode); return m.custom || m.bw.on || (m.st.ebreath && m.st.ebreath.bw !== 'sleep') || m.order.join() !== d.order.join() || S.trans !== 3 || S.gap !== 5 || Object.keys(S.media).length || d.order.some(id => { const st = m.st[id]; return st.sw != null || st.sr != null || st.g != null || Object.keys(st.off).length || Object.keys(st.w).length || Object.keys(st.r).length || st.order.join() !== d.st[id].order.join(); }); };
 
 /* ---------- audio ---------- */
 let ac = null;
@@ -898,22 +1061,39 @@ function beep(fq, d, v) {
   if (mode === 'evening') { v = Math.min(v || .18, .06); fq = Math.min(fq, 440); d = Math.max(d || .15, .9); }
   try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'sine'; o.frequency.value = fq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v || .18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + (d || .15)); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + (d || .15) + .05); } catch (e) { }
 }
+/* Breathing rhythm shared by the player and the breathwork screen. */
+const PHT = { in: 'Breathe in', top: 'A little more in', out: 'Breathe out', hold: 'Rest, only if comfortable' };
+function bwOpts() { return role === 'guest' && GS.bwo ? GS.bwo : S.bw; }
+function bwPhases(k, o) { const b = BW[k]; if (!b || !b.ph) return null; o = o || bwOpts(); const ph = k === 'focus' && o.box ? b.box : b.ph; return ph.map(x => [x[0], x[1] * (o.pace || 1)]); }
+function stepPhases(s) { if (s.bw) return bwPhases(s.bw); if (s.ex.breath) return [['in', s.ex.p / 2], ['out', s.ex.p / 2]]; return null; }
+// Where in the breath cycle time t falls: phase index, cycle number, fraction, seconds left, and the lung level 0..1 for the circle.
+function phaseAt(ph, t) {
+  const cyc = ph.reduce((a, p) => a + p[1], 0), n = Math.floor(t / cyc), top = ph.some(p => p[0] === 'top');
+  let x = t - n * cyc, lv = 0;
+  for (let i = 0; i < ph.length; i++) {
+    const k = ph[i][0], d = ph[i][1], end = k === 'in' ? (top ? .8 : 1) : k === 'top' ? 1 : k === 'out' ? 0 : lv;
+    if (x < d || i === ph.length - 1) { const f = Math.min(1, x / d); return { i, n, kind: k, f, left: Math.max(.3, d - x), dur: d, lv: lv + (end - lv) * ease(f) }; }
+    x -= d; lv = end;
+  }
+}
+function playPhase(kind, dur, soft, gain) { if (kind === 'hold') { stopCues(.8); return; } breathCue(kind !== 'out', dur, { top: kind === 'top', soft, gain, force: true }); }
 /* Breath cues: one soft, low tone that swells and fades with each breath, rising on the in-breath and
    falling on the out-breath. Silence in between: no background drone, no music. */
 let cue = null;
-function breathCue(inhale, dur) {
-  if (!S.tones || S.vol <= 0) return;
+function breathCue(inhale, dur, o) {
+  o = o || {};
+  if (!(S.tones || o.force) || S.vol <= 0) return;
   const a = actx(); if (!a) return;
   stopCues(.25);
   try {
-    const t = a.currentTime + .03, d = Math.max(2, dur * .92), peak = .05 * S.vol;
+    const t = a.currentTime + .03, d = o.top ? Math.max(.6, dur * .9) : Math.max(Math.min(2, dur), dur * .92), peak = .05 * S.vol * (o.soft ? .6 : 1) * (o.top ? .7 : 1) * (o.gain == null ? 1 : o.gain);
     const g = a.createGain(), lpf = a.createBiquadFilter();
     lpf.type = 'lowpass'; lpf.frequency.value = 650;
     const curve = new Float32Array(96);
     for (let i = 0; i < curve.length; i++) { const x = i / (curve.length - 1); curve[i] = peak * Math.pow(Math.sin(Math.PI * x), 2); }
     g.gain.setValueAtTime(0, a.currentTime); g.gain.setValueCurveAtTime(curve, t, d);
     g.connect(lpf); lpf.connect(a.destination);
-    const f0 = inhale ? 174.6 : 220, f1 = inhale ? 220 : 164.8;
+    const f0 = o.top ? 220 : inhale ? 174.6 : 220, f1 = o.top ? 247 : inhale ? 220 : 164.8;
     const os = [[1, 1], [2, .18], [1.5, .1]].map(([m, v]) => {
       const o = a.createOscillator(), og = a.createGain();
       o.type = 'sine'; o.frequency.setValueAtTime(f0 * m, t); o.frequency.linearRampToValueAtTime(f1 * m, t + d);
@@ -962,7 +1142,8 @@ function savePR() { try { localStorage.setItem(PKEY, JSON.stringify(PR)); } catc
 function mergePR(doc) {
   if (!doc || !Array.isArray(doc.sessions)) return;
   const have = {}; for (const s of PR.sessions) have[s.id] = 1;
-  for (const s of doc.sessions) if (!have[s.id]) { PR.sessions.push(s); have[s.id] = 1; }
+  const mine = {}; for (const s of PR.sessions) mine[s.id] = s;
+  for (const s of doc.sessions) if (!have[s.id]) { PR.sessions.push(s); have[s.id] = 1; } else if (s.feel && !mine[s.id].feel) mine[s.id].feel = s.feel;
   PR.sessions.sort((a, b) => (a.at < b.at ? -1 : 1));
   if (doc.prefs && (doc.prefs.updated || 0) >= (PR.prefs.updated || 0)) PR.prefs = Object.assign({}, PR.prefs, doc.prefs);
   savePR();
@@ -974,8 +1155,8 @@ function syncPR() {
   prSyncing = api('/api/progress', { add: PR.sessions, prefs: PR.prefs }).then(r => { if (r.status === 200) mergePR(r.data); else locked(r); prSyncing = null; });
   return prSyncing;
 }
-// A session counts toward streaks and awards when at least half of it was done (meditation: 5 minutes or the full sit).
-const counts = s => s.mode === 'med' ? (s.done >= 300 || (s.full && s.done >= .9 * s.planned)) : s.planned > 0 && s.done >= .5 * s.planned;
+// A session counts toward streaks and awards when at least half of it was done (meditation: 5 minutes or the full sit; breathwork: 2 minutes or the full session).
+const counts = s => s.mode === 'med' ? (s.done >= 300 || (s.full && s.done >= .9 * s.planned)) : s.mode === 'breath' ? (s.done >= 120 || (s.full && s.done >= .9 * s.planned)) : s.planned > 0 && s.done >= .5 * s.planned;
 function stats() {
   const by = {}; let total = 0, secs = 0;
   for (const s of PR.sessions) {
@@ -1009,13 +1190,15 @@ const AWARDS = [
 ];
 const earned = st => AWARDS.filter(a => a.test(st)).map(a => a.id);
 let lastNew = [];
-function record(kind, planned, done, full) {
+function record(kind, planned, done, full, extra) {
   lastNew = [];
-  if (role === 'guest' || done < 60) return;
+  if (role === 'guest' || done < 59.5) return null;
   const before = earned(stats());
-  PR.sessions.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), day: dayKey(), mode: kind, planned: Math.round(planned), done: Math.round(done), full: !!full, at: new Date().toISOString() });
+  const ses = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), day: dayKey(), mode: kind, planned: Math.round(planned), done: Math.round(done), full: !!full, at: new Date().toISOString() }, extra || {});
+  PR.sessions.push(ses);
   savePR(); syncPR();
   lastNew = earned(stats()).filter(id => before.indexOf(id) < 0);
+  return ses;
 }
 function badge(a, on) {
   const ic = a.kind === 'both' ? '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>' : a.kind === 'tot' ? '<path d="M5 12l4 4 10-10"/>' : '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>';
@@ -1065,6 +1248,9 @@ function setHero() { const list = MODES[mode].hero, ex = BYID[list[heroI % list.
 function setTheme(m) { mode = m; document.body.dataset.mode = m; renderScenes(m); for (const v of [hero, stage, medView]) v.theme(m); }
 function setMode(m) { setTheme(m); heroI = 0; heroT = 0; setHero(); renderHome(); }
 const fmtDay = k => keyDate(k).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+// Stages in practice order, with a routine's breathwork block at its start or end.
+function stageList() { const rb = MS().bw, o = MS().order.slice(); if (rb && rb.on) { if (rb.at === 'start') o.unshift('bw'); else o.push('bw'); } return o; }
+function stName(id) { if (id === 'bw' && MS().bw) return 'Breathwork: ' + BW[MS().bw.p].name; if (id === 'ebreath' && MS().st.ebreath) return 'Breathing: ' + BW[MS().st.ebreath.bw || 'sleep'].name; return STG[id].name; }
 function renderHome() {
   const cm = clockMode(), now = new Date(), hh = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   for (const b of document.querySelectorAll('.mode')) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); b.querySelector('.sug').hidden = b.dataset.mode !== cm; }
@@ -1075,7 +1261,7 @@ function renderHome() {
   const plan = buildPlan(), tot = planSec(plan), by = {};
   for (const s of plan) by[s.st] = (by[s.st] || 0) + s.w + s.r;
   const mx = Math.max(1, ...Object.values(by));
-  $('breakdown').innerHTML = MS().order.map(id => `<div class="bk"><span>${STG[id].name}</span><i class="${STG[id].strength ? 'hot' : ''}" style="width:${((by[id] || 0) / mx * 100).toFixed(1)}%"></i><em>${fmt(by[id] || 0)}</em></div>`).join('') + `<div class="bk tot"><span>${mode === 'evening' ? 'Evening total' : 'Workout total'}</span><span></span><em>${fmt(tot)}</em></div>`;
+  $('breakdown').innerHTML = stageList().map(id => `<div class="bk"><span>${esc(stName(id))}</span><i class="${STG[id].strength ? 'hot' : ''}" style="width:${((by[id] || 0) / mx * 100).toFixed(1)}%"></i><em>${fmt(by[id] || 0)}</em></div>`).join('') + `<div class="bk tot"><span>${mode === 'evening' ? 'Evening total' : 'Workout total'}</span><span></span><em>${fmt(tot)}</em></div>`;
   $('custNote').textContent = (isCustom() ? 'Your custom order and timings are in use. ' : '') + (mode === 'evening' ? 'The lying meditation is part of the evening total.' : 'Meditation is added at the end and is not counted here. Strength uses 40 seconds of work and 20 of rest at 60 minutes, scaled down for shorter workouts.');
   $('startBtn').textContent = mode === 'evening' ? 'Start evening practice' : 'Start morning practice';
   renderStreak(); renderRemind(); renderRoomChip();
@@ -1108,7 +1294,7 @@ const RC = 2 * Math.PI * 52;
 $('ringArc').setAttribute('stroke-dasharray', RC.toFixed(1));
 const P = { plan: [], i: 0, phase: 'ready', left: 5, dur: 5, paused: false, lastSec: -1, done: 0, planned: 0, pid: 0, recorded: false, breath: null };
 function buildProg() {
-  $('prog').innerHTML = MS().order.concat(Object.keys(STG)).filter((id, k, a) => a.indexOf(id) === k && P.plan.some(s => s.st === id)).map(id => `<div data-st="${id}" style="flex:${P.plan.filter(s => s.st === id).reduce((t, s) => t + s.w + s.r, 0)}"><i style="width:0"></i></div>`).join('');
+  $('prog').innerHTML = P.plan.map(s => s.st).filter((id, k, a) => a.indexOf(id) === k).map(id => `<div data-st="${id}" style="flex:${P.plan.filter(s => s.st === id).reduce((t, s) => t + s.w + s.r, 0)}"><i style="width:0"></i></div>`).join('');
 }
 /* Your own GIF / MP4 for a move: fetched once as a file and shown in place of the animated figure.
    (Loading it whole avoids video range requests, which some browsers need for streamed MP4.) */
@@ -1176,7 +1362,7 @@ function renderStep() {
   else if (P.phase === 'ready') { $('pPhase').textContent = 'Get ready'; $('pNext').textContent = 'The practice starts in a moment'; }
   else if (nx && nx.st !== s.st) { $('pPhase').textContent = 'Recover before the next part'; $('pNext').innerHTML = 'Next part: <b></b>'; $('pNext').querySelector('b').textContent = STG[nx.st].name; }
   else { $('pPhase').textContent = STG[s.st].strength ? 'Active rest: shake out, breathe' : 'Rest and get ready'; $('pNext').textContent = ''; }
-  if (!(P.phase === 'work' && s.ex.breath)) stopCues();
+  if (!(P.phase === 'work' && stepPhases(s))) stopCues();
   updateClock(); bcast();
 }
 function updateClock() {
@@ -1303,9 +1489,173 @@ $('homeBtn').addEventListener('click', () => {
 });
 function goHome() { stopCues(); unwake(); setMode(mode); show('home'); }
 $('medOnly').addEventListener('click', () => openMed('Meditation'));
+/* ---------- breathwork: its own sessions, like meditation ---------- */
+const APNEA = { name: 'Breath-hold training', when: 'Only with a qualified instructor' };
+let bwSel = null;
+const bwMin = k => S.bw.dur[k] || BW[k].def;
+function rhythmText(k, o) {
+  const ph = bwPhases(k, o || S.bw); if (!ph) return 'No set rhythm';
+  const w = { in: 'in', top: 'top-up', out: 'out', hold: 'pause' };
+  return ph.map(p => (Math.round(p[1] * 10) / 10) + ' s ' + w[p[0]]).join(' · ');
+}
+function openBw(k) {
+  bwSel = BW[k] ? k : S.bw.last;
+  $('bwGuide').value = S.bw.guide; $('bwPace').value = String(S.bw.pace); $('bwVol').value = S.vol; $('bwBox').checked = S.bw.box; $('bwDimC').checked = S.bw.dim; $('bwVib').checked = S.bw.vib;
+  $('bwVibL').hidden = !navigator.vibrate || iOS || !navigator.maxTouchPoints;
+  renderBwPick(); show('bwpick'); try { $('bwGo').focus({ preventScroll: true }); } catch (e) { }
+}
+function renderBwPick() {
+  $('bwCards').innerHTML = BWKEYS.map(k => `<button class="bwc" role="radio" data-bw="${k}" aria-checked="${k === bwSel}"><b>${esc(BW[k].name)}</b><span class="w">${esc(BW[k].when)}</span></button>`).join('')
+    + `<button class="bwc apnea" role="radio" data-bw="apnea" aria-checked="${bwSel === 'apnea'}"><b>${APNEA.name}</b><span class="w">${APNEA.when}</span></button>`;
+  const det = $('bwDet');
+  if (bwSel === 'apnea') {
+    det.innerHTML = `<h3>${APNEA.name}</h3><p>Long breath holds, often after fast “power breathing”, are not offered here on purpose. Breathing fast before a hold hides the urge to breathe while oxygen keeps falling, and people can black out without warning: deadly in water, dangerous anywhere you could fall.</p><p>If a course you did included this, practise it only with a qualified breath-hold instructor present, never alone, and never in or near water. For a gentle daily practice, choose Relaxation or Steady breathing.</p>`;
+    $('bwGo').disabled = true; $('bwBoxL').hidden = true; return;
+  }
+  const b = BW[bwSel], m = bwMin(bwSel);
+  det.innerHTML = `<h3>${esc(b.name)}</h3><p>${esc(b.purpose)}</p><p class="rh">${esc(b.how)}</p>${b.ph ? `<p>Rhythm now: ${rhythmText(bwSel)}${S.bw.pace !== 1 ? ' (pace adjusted)' : ''}. No breath is held unless you pick box breathing.</p>` : ''}
+<div class="bwdur" role="group" aria-label="Session length">${b.durs.map(d => `<button data-bwmin="${d}" aria-pressed="${d === m}">${d} min</button>`).join('')}</div>
+<p>${bwSel === 'sleep' ? 'The screen stays dark and the sound fades out over the last minute, so you can simply fall asleep.' : bwSel === 'sigh' ? 'New to it? Start with 1 or 2 minutes. If the double breath feels awkward, use Relaxation instead.' : 'Start short. Make it longer before you make the breaths slower, and only if it feels easy.'}</p>`;
+  $('bwGo').disabled = false; $('bwBoxL').hidden = bwSel !== 'focus';
+}
+$('bwCards').addEventListener('click', e => { const b = e.target.closest('[data-bw]'); if (!b) return; bwSel = b.dataset.bw; if (BW[bwSel]) { S.bw.last = bwSel; save(); } renderBwPick(); });
+$('bwDet').addEventListener('click', e => { const b = e.target.closest('[data-bwmin]'); if (!b || !BW[bwSel]) return; S.bw.dur[bwSel] = +b.dataset.bwmin; save(); renderBwPick(); });
+$('bwGuide').addEventListener('change', e => { S.bw.guide = e.target.value; save(); if (S.bw.guide !== 'tones' && S.bw.guide !== 'silent') { pickVoice(); say('Breathe in gently.', true); } });
+$('bwPace').addEventListener('change', e => { S.bw.pace = +e.target.value; save(); renderBwPick(); });
+$('bwVol').addEventListener('input', e => { S.vol = +e.target.value; save(); });
+$('bwVol').addEventListener('change', () => breathCue(true, 3, { force: true }));
+$('bwBox').addEventListener('change', e => { S.bw.box = e.target.checked; save(); renderBwPick(); });
+$('bwDimC').addEventListener('change', e => { S.bw.dim = e.target.checked; save(); });
+$('bwVib').addEventListener('change', e => { S.bw.vib = e.target.checked; save(); if (S.bw.vib) try { navigator.vibrate(30); } catch (er) { } });
+$('bwBack').addEventListener('click', goHome);
+$('bwOnly').addEventListener('click', () => openBw());
+
+// Voice: the browser's own speech, slow and quiet. Captions show every spoken line.
+let bwVoice = null, capT = null;
+function pickVoice() {
+  if (!window.speechSynthesis) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return;
+  const pref = ['Samantha', 'Serena', 'Karen', 'Moira', 'Tessa', 'Daniel', 'Google UK English Female', 'Microsoft Libby', 'Microsoft Sonia', 'Microsoft Aria'];
+  bwVoice = null; for (const n of pref) { bwVoice = vs.find(v => v.name.indexOf(n) >= 0); if (bwVoice) break; }
+  if (!bwVoice) bwVoice = vs.find(v => v.localService) || vs[0];
+}
+if (window.speechSynthesis) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { } }
+function caption(t) { $('bwCap').textContent = t; clearTimeout(capT); capT = setTimeout(() => { $('bwCap').textContent = ''; }, Math.max(4500, t.length * 75)); }
+function say(t, interrupt, quiet) {
+  caption(t);
+  if (!(S.bw.guide === 'both' || S.bw.guide === 'voice') || !window.speechSynthesis || S.vol <= 0) return;
+  try {
+    if (speechSynthesis.speaking) { if (!interrupt) return; speechSynthesis.cancel(); }
+    const u = new SpeechSynthesisUtterance(t);
+    u.rate = .85; u.pitch = .95; u.volume = Math.min(1, (.35 + .65 * S.vol) * (quiet ? .6 : 1));
+    if (bwVoice) { u.voice = bwVoice; u.lang = bwVoice.lang; } else u.lang = 'en-GB';
+    speechSynthesis.speak(u);
+  } catch (e) { }
+}
+function hush() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
+
+const B = { k: 'relax', total: 300, el: 0, paused: false, nat: false, p0: 0, key: null, said: {}, done: false, ses: null, settle: 12, close: 15, act: 0, cnt: -1 };
+const PHV = { in: 'Breathe in gently.', top: 'A little more.', out: 'Let the breath out slowly.', hold: 'Rest here, only if comfortable.' };
+function startBw(k) {
+  const b = BW[k]; actx(); pickVoice();
+  Object.assign(B, { k, total: bwMin(k) * 60, el: 0, paused: false, nat: false, key: null, said: {}, done: false, ses: null, cnt: -1, act: performance.now() });
+  B.settle = B.total <= 120 ? 7 : 12; B.close = k === 'sleep' ? 60 : B.total <= 120 ? 8 : 15; B.p0 = B.settle;
+  $('bwName').textContent = b.name; $('bwText').textContent = 'Settle in'; $('bwSub').textContent = 'Breathe naturally';
+  $('bwCircle').style.transform = 'scale(.62)'; $('bwCap').textContent = '';
+  $('bwPause').textContent = 'Pause'; $('bwNat').setAttribute('aria-pressed', 'false'); $('bwNat').hidden = !b.ph;
+  for (const id of ['bwPause', 'bwStop']) $(id).hidden = false;
+  $('bwFeel').hidden = true; $('bwEndAct').hidden = true; $('bwTip').hidden = true; $('bwDim').hidden = true;
+  for (const x of document.querySelectorAll('#bwFeel button')) x.setAttribute('aria-pressed', 'false');
+  show('bw'); wake(); tickBw(0);
+  say(b.intro + ' Settle in, and breathe naturally for a moment.', true, b.soft);
+}
+$('bwGo').addEventListener('click', () => { if (BW[bwSel]) startBw(bwSel); });
+function bwCue(kind, dur, gain) {
+  const b = BW[B.k];
+  if (S.bw.guide === 'both' || S.bw.guide === 'tones') playPhase(kind, dur, b.soft, gain);
+  if (S.bw.vib && navigator.vibrate && kind !== 'hold') try { navigator.vibrate(kind === 'out' ? [15, 90, 15] : 25); } catch (e) { }
+}
+function tickBw(dt) {
+  const b = BW[B.k], prev = B.el; B.el += dt;
+  const now = performance.now(), left = Math.max(0, B.total - B.el);
+  $('bwLeft').textContent = fmt(left); $('bwBar').firstChild.style.width = Math.min(100, B.el / B.total * 100).toFixed(1) + '%';
+  if (S.bw.dim && $('bwDim').hidden && now - B.act > 10000) $('bwDim').hidden = false;
+  if (B.el >= B.total) { finishBw(true); return; }
+  const fade = b.soft ? Math.max(0, Math.min(1, left / B.close)) : 1;   // sleep: everything fades over the last minute
+  let txt, sub = '', lv = 0;
+  if (B.el < B.settle) {
+    txt = 'Settle in'; sub = 'Breathe naturally';
+    const c = Math.ceil(B.settle - B.el);   // three soft tones lead into the rhythm (one for sleep)
+    if (c !== B.cnt && c <= 3 && (!b.soft || c === 1) && (S.bw.guide === 'both' || S.bw.guide === 'tones') && dt < 1) beep(392, .5, .035 * (b.soft ? .6 : 1));
+    B.cnt = c;
+  } else if (!b.soft && left <= B.close) {
+    txt = 'Breathe naturally'; sub = 'Let the rhythm go';
+    if (!B.said.close) { B.said.close = 1; stopCues(1); say('Let your breathing return to its natural rhythm. ' + b.close, true); }
+  } else if (!b.ph || B.nat) {
+    txt = b.ph ? 'Breathing naturally' : 'Just notice the breath'; sub = b.ph ? 'Tap “Follow the rhythm” to go back' : '';
+    lv = .35 + .05 * Math.sin(B.el / 2);
+    const third = Math.floor((B.el - B.settle) / Math.max(60, (B.total - B.settle - B.close) / 3));
+    if (!b.ph && third >= 1 && !B.said['n' + third]) { B.said['n' + third] = 1; say(third % 2 ? 'If your mind wanders, gently come back to the breath.' : 'There is nothing to do. Simply notice each breath.', false, b.soft); }
+  } else {
+    const ph = bwPhases(B.k), q = phaseAt(ph, Math.max(0, B.el - B.p0)), key = q.n * 10 + q.i;
+    txt = PHT[q.kind]; sub = rhythmText(B.k); lv = q.lv;
+    if (key !== B.key) {
+      const first = B.key === null; B.key = key;
+      if (!(first && q.f > .15) && dt < 1) {
+        bwCue(q.kind, q.left, fade);
+        if (q.n < 2 && fade > .9) say(PHV[q.kind], false, b.soft);
+      }
+    }
+    const mid = (B.settle + B.total - B.close) / 2;
+    if (B.total >= 240 && !B.said.mid && B.el >= mid) { B.said.mid = 1; say(b.soft ? 'If you feel sleepy, let the sounds fade, and rest.' : 'Keep a pace that feels comfortable. You can always breathe naturally.', false, b.soft); }
+  }
+  if (b.soft && left <= B.close) sub = 'Fading out';
+  if ($('bwText').textContent !== txt) $('bwText').textContent = txt;
+  if ($('bwSub').textContent !== sub) $('bwSub').textContent = sub;
+  $('bwCircle').style.transform = reduce ? 'scale(.8)' : `scale(${(.62 + .38 * lv).toFixed(3)})`;
+}
+function finishBw(full) {
+  const b = BW[B.k]; if (B.done) return;
+  B.done = true; stopCues(1.5); unwake();
+  if (!full || !b.soft) hush();
+  const done = Math.min(B.total, B.el);
+  if (role !== 'guest') B.ses = record('breath', B.total, full ? B.total : done, full, { p: B.k });
+  if (full && !b.soft) beep(528, 1.6, .06);
+  $('bwText').textContent = full ? (b.soft ? 'Sleep well' : 'Session complete') : 'Session ended';
+  $('bwSub').textContent = ''; $('bwCircle').style.transform = 'scale(.7)';
+  if (!full || !b.soft) caption(full ? 'Let your breathing return to its natural rhythm. Take a moment before you move on.' : 'Stopping early is always fine. Breathe normally and take a moment.');
+  for (const id of ['bwPause', 'bwNat', 'bwStop']) $(id).hidden = true;
+  $('bwFeel').hidden = !B.ses; $('bwEndAct').hidden = false;
+  if (!b.soft || !full) $('bwDim').hidden = true;
+  lastNew = [];
+}
+$('bwPause').addEventListener('click', () => { B.paused = !B.paused; B.key = null; $('bwPause').textContent = B.paused ? 'Resume' : 'Pause'; if (B.paused) { stopCues(); hush(); $('bwText').textContent = 'Paused'; } });
+$('bwNat').addEventListener('click', () => {
+  B.nat = !B.nat; B.key = null; $('bwNat').setAttribute('aria-pressed', String(B.nat)); $('bwNat').textContent = B.nat ? 'Follow the rhythm' : 'Breathe naturally';
+  if (B.nat) { stopCues(); say('Breathe however feels natural.', true, BW[B.k].soft); } else B.p0 = B.el;   // the rhythm restarts on a fresh in-breath
+});
+$('bwStop').addEventListener('click', () => finishBw(false));
+$('bwHome').addEventListener('click', () => { hush(); goHome(); });
+$('bwAgain').addEventListener('click', () => openBw(B.k));
+$('bwFeel').addEventListener('click', e => {
+  const x = e.target.closest('[data-feel]'); if (!x || !B.ses) return;
+  for (const y of document.querySelectorAll('#bwFeel button')) y.setAttribute('aria-pressed', String(y === x));
+  B.ses.feel = x.dataset.feel; savePR(); syncPR();
+  const tip = $('bwTip'); tip.hidden = x.dataset.feel !== 'bad';
+  if (x.dataset.feel === 'bad') {
+    const recent = PR.sessions.filter(s2 => s2.mode === 'breath' && s2.feel).slice(-3), bad = recent.filter(s2 => s2.feel === 'bad').length;
+    tip.textContent = bad >= 2 ? 'This has felt uncomfortable a few times now. Try Natural breathing, or a shorter session at the quicker pace, and don’t push. If you often feel dizzy, short of breath or panicky, talk to a doctor.'
+      : 'Thanks for noting it. Next time try a shorter session, the quicker pace, or Natural breathing. Stop whenever you feel dizzy, tingly or short of breath.';
+  }
+});
+// Dim screen: any touch, click or key brings the controls back for a while.
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { B.act = performance.now(); }, { capture: true, passive: true });
+$('bwDim').addEventListener('click', e => { e.stopPropagation(); $('bwDim').hidden = true; B.act = performance.now(); });
+
 
 /* progress screen */
 let calM = null;
+function sesName(s) { return s.mode === 'med' ? 'Meditation' : s.mode === 'breath' ? 'Breathwork' + (BW[s.p] ? ': ' + BW[s.p].name : '') : MODES[s.mode] ? MODES[s.mode].name : s.mode; }
 function renderStats() {
   const st = stats();
   $('sTiles').innerHTML = [[st.cur, 'days in a row'], [st.best, 'best streak'], [st.total, 'sessions'], [Math.round(st.mins / 60 * 10) / 10, 'hours practised']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
@@ -1317,15 +1667,15 @@ function renderStats() {
   for (let i = 0; i < lead; i++) h += '<div></div>';
   for (let d = 1; d <= n; d++) {
     const k = y + '-' + pad2(m + 1) + '-' + pad2(d), b = st.by[k], list = all[k] || [];
-    const marks = ['morning', 'evening', 'med'].filter(md => list.some(s => s.mode === md)).map(md => `<i class="mk ${md}${b && b[md] ? '' : ' part'}"></i>`).join('');
-    const lbl = keyDate(k).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? ': ' + list.map(s => (s.mode === 'med' ? 'meditation' : s.mode) + ' ' + Math.round(s.done / 60) + ' min' + (counts(s) ? '' : ' (partial)')).join(', ') : ': no practice');
+    const marks = ['morning', 'evening', 'med', 'breath'].filter(md => list.some(s => s.mode === md)).map(md => `<i class="mk ${md}${b && b[md] ? '' : ' part'}"></i>`).join('');
+    const lbl = keyDate(k).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? ': ' + list.map(s => sesName(s).toLowerCase() + ' ' + Math.round(s.done / 60) + ' min' + (counts(s) ? '' : ' (partial)')).join(', ') : ': no practice');
     h += `<div class="cd${b ? ' on' : ''}${k === st.today ? ' today' : ''}${k > st.today ? ' fut' : ''}" title="${esc(lbl)}" aria-label="${esc(lbl)}"><span>${d}</span><div>${marks}</div></div>`;
   }
   $('cal').innerHTML = h;
   const got = earned(st);
   $('sBadges').innerHTML = AWARDS.map(a => badge(a, got.indexOf(a.id) >= 0)).join('');
   const recent = PR.sessions.slice(-8).reverse();
-  $('sRecent').innerHTML = recent.length ? recent.map(s => `<li><span>${esc(fmtDay(s.day))}</span><span>${s.mode === 'med' ? 'Meditation' : MODES[s.mode].name}</span><span>${Math.max(1, Math.round(s.done / 60))} min${counts(s) ? '' : ' · partial'}</span></li>`).join('') : '<li><span>No sessions yet. They appear here when you finish one.</span></li>';
+  $('sRecent').innerHTML = recent.length ? recent.map(s => `<li><span>${esc(fmtDay(s.day))}</span><span>${esc(sesName(s))}</span><span>${Math.max(1, Math.round(s.done / 60))} min${counts(s) ? '' : ' · partial'}</span></li>`).join('') : '<li><span>No sessions yet. They appear here when you finish one.</span></li>';
   $('sRem').checked = PR.prefs.reminders !== false;
   $('sSec').hidden = role !== 'owner';
   $('sLocal').hidden = role !== 'local';
@@ -1389,7 +1739,7 @@ $('invCopy').addEventListener('click', () => copyText(inviteMsg(), $('invCopy'))
 $('invShare').addEventListener('click', () => { navigator.share({ title: 'Practice with me', text: `Join my FabiFlow practice. PIN: ${ROOM.pin}`, url: inviteUrl() }).catch(() => { }); });
 
 function roomState() {
-  if (screen === 'player') return { scr: 'player', mode, media: S.media, pid: P.pid, plan: P.plan.map(s => [s.ex.id, s.st, s.w, s.r, s.i, s.n]), i: P.i, phase: P.phase, left: +P.left.toFixed(2), dur: P.dur, paused: P.paused || !$('exitDlg').hidden };
+  if (screen === 'player') return { scr: 'player', mode, media: S.media, pid: P.pid, plan: P.plan.map(s => [s.ex.id, s.st, s.w, s.r, s.i, s.n, s.bw || '']), bwo: { pace: S.bw.pace, box: S.bw.box }, i: P.i, phase: P.phase, left: +P.left.toFixed(2), dur: P.dur, paused: P.paused || !$('exitDlg').hidden };
   if (screen === 'med') return { scr: 'med', mode, media: S.media, total: M.total, left: +M.left.toFixed(2), t: +M.t.toFixed(2), paused: M.paused };
   if (screen === 'medpick') return { scr: 'medpick', mode };
   if (screen === 'done') return { scr: 'done', mode, title: $('doneT').textContent, msg: $('doneMsg').textContent };
@@ -1439,7 +1789,8 @@ function applyState(st, sat) {
   if (st.mode && MODES[st.mode] && (st.mode !== mode || role === 'guest')) setTheme(st.mode);
   if (st.scr === 'player' && Array.isArray(st.plan)) {
     if (P.pid !== st.pid) {
-      P.plan = st.plan.map(a => ({ ex: BYID[a[0]], st: a[1], w: a[2], r: a[3], i: a[4], n: a[5] })).filter(s => s.ex && STG[s.st]);
+      GS.bwo = st.bwo ? { pace: [.8, 1, 1.2].indexOf(+st.bwo.pace) >= 0 ? +st.bwo.pace : 1, box: !!st.bwo.box } : null;
+      P.plan = st.plan.map(a => ({ ex: BYID[a[0]], st: a[1], w: a[2], r: a[3], i: a[4], n: a[5], bw: BW[a[6]] ? a[6] : null })).filter(s => s.ex && STG[s.st]);
       P.pid = st.pid; buildProg();
     }
     if (!P.plan.length) return;
@@ -1473,12 +1824,23 @@ function renderCust() {
   $('cList').innerHTML = MS().order.map((id, si) => {
     const st = MS().st[id];
     return `<section class="cs" data-st="${id}"><header><h3>${esc(STG[id].name)}</h3><span class="auto" id="au-${id}"></span><div class="mv"><button data-act="stUp" aria-label="Move ${esc(STG[id].name)} stage earlier" ${si ? '' : 'disabled'}>${UP}</button><button data-act="stDn" aria-label="Move ${esc(STG[id].name)} stage later" ${si < MS().order.length - 1 ? '' : 'disabled'}>${DN}</button></div></header>
-<div class="srow"><label>Work per move (s)<input type="number" min="3" max="1800" id="sw-${id}" value="${nv(st.sw)}"></label><label>Rest after each move (s)<input type="number" min="0" max="300" id="sr-${id}" value="${nv(st.sr)}"></label>${si < MS().order.length - 1 ? `<label>Recover after this stage (s)<input type="number" min="0" max="600" id="sg-${id}" value="${nv(st.g)}"></label>` : ''}</div>
+<div class="srow"><label>Work per move (s)<input type="number" min="3" max="1800" id="sw-${id}" value="${nv(st.sw)}"></label><label>Rest after each move (s)<input type="number" min="0" max="300" id="sr-${id}" value="${nv(st.sr)}"></label>${si < MS().order.length - 1 ? `<label>Recover after this stage (s)<input type="number" min="0" max="600" id="sg-${id}" value="${nv(st.g)}"></label>` : ''}${id === 'ebreath' ? `<label>Technique<select id="ebw">${bwOptions(st.bw || 'sleep')}</select></label>` : ''}</div>
 <div class="colh"><span>On</span><span>No.</span><span>Move</span><span>Work s</span><span>Rest s</span><span>Picture</span><span></span><span></span></div>
 <ol class="cl">${st.order.map((x, k) => { const e = BYID[x]; return `<li data-ex="${x}" class="${st.off[x] ? 'off' : ''}"><input type="checkbox" id="on-${x}" ${st.off[x] ? '' : 'checked'} aria-label="Include ${esc(e.name)}"><span class="num">${e.n}</span><span class="nm">${esc(e.name)}</span><input type="number" min="3" max="1800" id="w-${x}" value="${nv(st.w[x])}" aria-label="Work seconds for ${esc(e.name)}"><input type="number" min="0" max="300" id="r-${x}" value="${nv(st.r[x])}" aria-label="Rest seconds after ${esc(e.name)}">${clipCell(x, e)}<button data-act="up" aria-label="Move ${esc(e.name)} earlier" ${k ? '' : 'disabled'}>${UP}</button><button data-act="dn" aria-label="Move ${esc(e.name)} later" ${k < st.order.length - 1 ? '' : 'disabled'}>${DN}</button></li>`; }).join('')}</ol></section>`;
   }).join('');
+  const rb = MS().bw;
+  $('cBw').innerHTML = `<section class="cs"><header><h3>Breathwork in this routine</h3><span class="auto">Optional: adds a breathwork block on top of the length you chose.${mode === 'evening' ? ' The Breathing stage below has its own technique (Sleep breathing by default).' : ''}</span></header>
+<div class="srow"><label class="ck"><input type="checkbox" id="rbOn" ${rb.on ? 'checked' : ''}> Add breathwork</label><label>Technique<select id="rbP">${bwOptions(rb.p)}</select></label><label>Minutes<input type="number" id="rbMin" min="1" max="60" value="${rb.min}"></label><label>When<select id="rbAt"><option value="start" ${rb.at === 'start' ? 'selected' : ''}>At the start</option><option value="end" ${rb.at === 'end' ? 'selected' : ''}>At the end${mode === 'morning' ? ', before meditation' : ''}</option></select></label></div></section>`;
   refreshCust();
 }
+const bwOptions = sel => BWKEYS.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(BW[k].name)}</option>`).join('');
+$('cBw').addEventListener('change', e => {
+  const rb = MS().bw, t = e.target;
+  if (t.id === 'rbOn') rb.on = t.checked; else if (t.id === 'rbP') rb.p = t.value; else if (t.id === 'rbAt') rb.at = t.value;
+  else if (t.id === 'rbMin') { rb.min = Math.max(1, Math.min(60, Math.round(+t.value) || 5)); t.value = rb.min; }
+  save(); refreshCust();
+});
+$('cList').addEventListener('change', e => { if (e.target.id === 'ebw' && MS().st.ebreath) { MS().st.ebreath.bw = e.target.value; save(); refreshCust(); } });
 function clipCell(x, e) {
   const has = !!S.media[x], dis = role !== 'owner' ? ' disabled title="Clips are stored on the server: unlock the app with your PIN"' : '';
   return `<span class="clipc">${has ? `<button data-act="clip" class="on" aria-label="Replace the clip for ${esc(e.name)}"${dis}>${/^video/.test(S.media[x].t) ? 'MP4' : 'GIF'} clip</button><button data-act="unclip" class="x" aria-label="Remove the clip for ${esc(e.name)} and use the animated figure"${dis}>✕</button>` : `<button data-act="clip" aria-label="Add a GIF or MP4 for ${esc(e.name)}"${dis}>Add clip</button>`}</span>`;
@@ -1553,13 +1915,14 @@ $('cGap').addEventListener('input', e => { const v = num(e.target.value); S.gap 
 $('cSp').addEventListener('input', e => setSp(e.target.value));
 $('cTrans').addEventListener('input', e => { const v = num(e.target.value); S.trans = v == null ? 3 : Math.min(60, v); save(); refreshCust(); });
 $('cSound').addEventListener('change', e => { S.sound = e.target.checked; save(); syncSound(); });
-function setLoud(on) { try { localStorage.setItem(LOUD, on ? '1' : '0'); } catch (e) { } $('cLoud').checked = on; $('mLoud').checked = on; audioMode(); actx(); beep(660, .2); }
+function setLoud(on) { try { localStorage.setItem(LOUD, on ? '1' : '0'); } catch (e) { } $('cLoud').checked = on; $('mLoud').checked = on; $('bwLoud').checked = on; audioMode(); actx(); beep(660, .2); }
 $('cLoud').addEventListener('change', e => setLoud(e.target.checked));
 $('mLoud').addEventListener('change', e => setLoud(e.target.checked));
-$('cLoudL').hidden = !iOS; $('mLoudR').hidden = !iOS; $('cLoud').checked = $('mLoud').checked = loudOn();
+$('bwLoud').addEventListener('change', e => setLoud(e.target.checked));
+$('cLoudL').hidden = !iOS; $('mLoudR').hidden = !iOS; $('bwLoudL').hidden = !iOS; $('cLoud').checked = $('mLoud').checked = $('bwLoud').checked = loudOn();
 $('cReset').addEventListener('click', () => {
   if (!confirm('Reset everything to the defaults?\n\nMorning and evening go back to the original order and timings, every move is switched on again, rests go back to 3 s between moves and 5 s between stages, and your clips and background pictures are removed. Your Spotify link and your progress stay.')) return;
-  const keep = { sp: S.sp, spOn: S.spOn, vol: S.vol, tones: S.tones, med: S.med }, gone = Object.keys(S.media);
+  const keep = { sp: S.sp, spOn: S.spOn, vol: S.vol, tones: S.tones, med: S.med, bw: S.bw }, gone = Object.keys(S.media);
   S = Object.assign(defaults(), keep); save(); syncSound(); syncDock(); renderCust(); sceneMode = null; renderScenes(mode); custMsg('Everything is back to the defaults.');
   for (const x of gone) fetch('/api/media?ex=' + encodeURIComponent(x), { method: 'DELETE', credentials: 'same-origin' }).catch(() => { });
 });
@@ -1580,6 +1943,8 @@ addEventListener('keydown', e => {
     else if (e.key === 'f') fullscreen();
   } else if (screen === 'player' && e.key === 'Escape') $('resumeBtn').click();
   else if (screen === 'med' && e.key === ' ' && role !== 'guest') { e.preventDefault(); $('mPause').click(); }
+  else if (screen === 'bw') { if (e.key === ' ' && !B.done) { e.preventDefault(); $('bwPause').click(); } else if (e.key === 'Escape') { if (B.done) $('bwHome').click(); else $('bwStop').click(); } else if (e.key === 'f') fullscreen(); }
+  else if (screen === 'bwpick' && e.key === 'Escape') goHome();
   else if ((screen === 'cust' || screen === 'stats') && e.key === 'Escape') goHome();
 });
 document.addEventListener('visibilitychange', () => {
@@ -1596,6 +1961,7 @@ function logic() {
   try {
     if (screen === 'player' && !P.paused) tickPlayer(dt);
     else if (screen === 'med' && !M.paused) tickMed(dt);
+    else if (screen === 'bw' && !B.paused && !B.done) tickBw(dt);
     if (role === 'owner' && ROOM) {
       if ((screen === 'player' || screen === 'med') && Date.now() - bcLast > 15000) bcast(true);
       else if (screen !== 'player' && screen !== 'med' && Date.now() - roomPoll > 10000) { roomPoll = Date.now(); loadRoom(); }
@@ -1611,11 +1977,15 @@ function loop(now) {
     if (screen === 'home') { heroT += dt; if (heroT > 5) { heroT = 0; heroI++; setHero(); } hero.draw(T); }
     else if (screen === 'player') {
       stage.draw(T); clipWatch();
-      const ex = shownEx();
-      if (ex && ex.breath && P.phase === 'work') {
-        const u = ((T / ex.p) % 1 + 1) % 1, inh = u < .5, txt = inh ? 'Breathe in' : 'Breathe out';
+      const s = cur(), ph = P.phase === 'work' && s ? stepPhases(s) : null;
+      if (ph) {
+        const q = phaseAt(ph, Math.max(0, s.w - P.left)), txt = PHT[q.kind], key = q.n * 10 + q.i;
         if ($('pPhase').textContent !== txt) $('pPhase').textContent = txt;
-        if (inh !== P.breath) { const first = P.breath === null; P.breath = inh; if (!P.paused && !(first && (u % .5) > .15)) breathCue(inh, ex.p / 2 - (first ? (u % .5) * ex.p : 0)); }
+        if (key !== P.breath) { const first = P.breath === null; P.breath = key; if (!P.paused && !(first && q.f > .15) && S.tones) playPhase(q.kind, q.left, mode === 'evening' || (s.bw && BW[s.bw].soft)); }
+        $('pBr').hidden = false; $('pBr').style.transform = reduce ? 'translateY(-50%)' : `translateY(-50%) scale(${(.62 + .38 * q.lv).toFixed(3)})`;
+      } else {
+        if (!$('pBr').hidden) $('pBr').hidden = true;
+        if (P.phase === 'work' && s && s.bw === 'natural' && $('pPhase').textContent !== 'Breathe naturally') $('pPhase').textContent = 'Breathe naturally';
       }
     }
     else if (screen === 'med') medView.draw(T);
