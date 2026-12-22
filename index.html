@@ -225,6 +225,7 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 </div>
 <div class="music">
 <h3>Sound</h3><p class="fine" style="margin:0">A quiet tone rises as you breathe in and falls as you breathe out, with silence in between. No music or background noise.</p>
+<div class="mrow" id="mLoudR" hidden><label><input type="checkbox" id="mLoud"> Play sounds even when the iPhone silent switch is on</label></div>
 <div class="mrow"><label><input type="checkbox" id="tones" checked> Soft breathing sound (in and out)</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.5" aria-label="Breathing sound volume"></div>
 <div class="mrow"><a id="spLink" class="sp-a" href="https://open.spotify.com/search/meditation%20music" target="_blank" rel="noopener">Open Spotify</a><input type="url" id="spUrl" placeholder="Paste your Spotify playlist link" aria-label="Spotify playlist link"></div>
 <p class="fine" id="spNote">Spotify can’t play inside this page, so the button opens it in the Spotify app or a new tab. Start your playlist there, then come back here and begin. Turn the breathing sound off if you only want Spotify.</p>
@@ -391,6 +392,7 @@ body.dockon .ctrls{justify-content:flex-start;padding-left:clamp(16px,3vw,40px)}
 <label>Default rest between moves (s)<input type="number" id="cTrans" min="0" max="60" step="1" value="3"></label>
 <label>Rest between stages (s)<input type="number" id="cGap" min="0" max="600" step="1" value="5"></label>
 <label class="chk"><input type="checkbox" id="cSound" checked> Countdown beeps</label>
+<label class="chk" id="cLoudL" hidden><input type="checkbox" id="cLoud"> iPhone: play sounds even when the silent switch is on</label>
 <button id="cReset">Reset everything to defaults</button>
 <div class="bgpick"><span>Background pictures</span><span id="bgBtns"></span></div>
 <label class="wide">Spotify playlist for workout and meditation<input type="url" id="cSp" placeholder="Paste a Spotify playlist, album or track link"></label>
@@ -860,9 +862,39 @@ const isCustom = () => { const m = MS(), d = modeDefaults(mode); return m.custom
 
 /* ---------- audio ---------- */
 let ac = null;
-const actx = () => { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } return ac; };
+const actx = () => { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) { ac = null; } return ac; };
+/* iPhone / iPad: Safari only lets a page make sound after a tap, may suspend or "interrupt" the audio later
+   (a call, the lock screen, switching apps), and by default silences web sounds when the ring/silent switch is on.
+   So: wake the audio on every tap, and optionally ask for the "playback" audio session that ignores the switch. */
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const LOUD = 'fabiflow-ios-loud';           // per device, not synced: only iPhones need it
+const loudOn = () => { try { return localStorage.getItem(LOUD) === '1'; } catch (e) { return false; } };
+let silentEl = null;
+function silentWav() {
+  const n = 8000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+function audioMode() {
+  if (!iOS) return;
+  const loud = loudOn();
+  try { if (navigator.audioSession) navigator.audioSession.type = loud ? 'playback' : 'auto'; } catch (e) { }
+  // Older iOS (no navigator.audioSession): a silent looping <audio> moves the page onto the media channel.
+  if (loud && !navigator.audioSession) { if (!silentEl) { silentEl = new Audio(silentWav()); silentEl.loop = true; silentEl.setAttribute('playsinline', ''); } const r = silentEl.play(); if (r && r.catch) r.catch(() => { }); }
+  else if (silentEl) { silentEl.pause(); }
+}
+function unlockAudio() {
+  audioMode();
+  const a = actx(); if (!a) return;
+  try { const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); } catch (e) { }
+}
+for (const ev of ['touchend', 'click', 'keydown']) addEventListener(ev, unlockAudio, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ac && ac.state !== 'running') { try { ac.resume(); } catch (e) { } } });
 function beep(fq, d, v) {
   if (!S.sound || !ac) return;
+  if (ac.state !== 'running') { try { ac.resume(); } catch (e) { } }
   if (mode === 'evening') { v = Math.min(v || .18, .06); fq = Math.min(fq, 440); d = Math.max(d || .15, .9); }
   try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'sine'; o.frequency.value = fq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v || .18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + (d || .15)); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + (d || .15) + .05); } catch (e) { }
 }
@@ -1521,6 +1553,10 @@ $('cGap').addEventListener('input', e => { const v = num(e.target.value); S.gap 
 $('cSp').addEventListener('input', e => setSp(e.target.value));
 $('cTrans').addEventListener('input', e => { const v = num(e.target.value); S.trans = v == null ? 3 : Math.min(60, v); save(); refreshCust(); });
 $('cSound').addEventListener('change', e => { S.sound = e.target.checked; save(); syncSound(); });
+function setLoud(on) { try { localStorage.setItem(LOUD, on ? '1' : '0'); } catch (e) { } $('cLoud').checked = on; $('mLoud').checked = on; audioMode(); actx(); beep(660, .2); }
+$('cLoud').addEventListener('change', e => setLoud(e.target.checked));
+$('mLoud').addEventListener('change', e => setLoud(e.target.checked));
+$('cLoudL').hidden = !iOS; $('mLoudR').hidden = !iOS; $('cLoud').checked = $('mLoud').checked = loudOn();
 $('cReset').addEventListener('click', () => {
   if (!confirm('Reset everything to the defaults?\n\nMorning and evening go back to the original order and timings, every move is switched on again, rests go back to 3 s between moves and 5 s between stages, and your clips and background pictures are removed. Your Spotify link and your progress stay.')) return;
   const keep = { sp: S.sp, spOn: S.spOn, vol: S.vol, tones: S.tones, med: S.med }, gone = Object.keys(S.media);
